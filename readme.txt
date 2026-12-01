@@ -1,5 +1,6 @@
 === Split Transfers for WooCommerce ===
 Contributors: cestep
+Donate link: https://buymeacoffee.com/cesteptcbguy
 Tags: stripe connect, split payments, marketplace, transfers, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
@@ -12,53 +13,87 @@ Send part of each WooCommerce sale to a Stripe Connect account. Set a percentage
 
 == Description ==
 
-Split Transfers for WooCommerce sends a share of a sale to another Stripe account after the customer pays. Use it to pay a co-author, a supplier, a partner venue or a marketplace seller their cut automatically, without changing how your store takes payments.
+Split Transfers for WooCommerce pays someone else their share of a sale, automatically, after your customer pays. Use it to pay a co-author, a supplier, a partner venue, an instructor or a marketplace seller their cut, without changing how your store takes payments.
 
-It uses Stripe Connect's "separate charges and transfers": your store charges the customer as usual, then this plugin creates a Stripe Transfer from your platform account to the connected account.
+Your store charges the customer as usual. When the order is paid, this plugin creates a Stripe Transfer from your Stripe account to the other person's Stripe account. Stripe calls this "separate charges and transfers".
 
-= How it works =
+= What you need =
 
-* Turn on a split for any product, and set a percentage of the line total or a fixed amount per unit. Variations can follow the parent product, set their own split, or opt out.
-* Each product can name its own connected account (acct_…), or use the default account from the settings.
-* When an order is paid, a background job creates one transfer per split line, in the order's currency.
-* Each transfer is tied to the order's Stripe charge (source_transaction), so Stripe holds it until that payment's funds settle. Nothing is paid out before you have the money.
-* If the charge can't be found (for example, the order was paid another way), the line can wait, and is paid from your Stripe balance when a balance.available webhook shows enough funds. You can turn this fallback off.
-* Optionally, refunds reverse the matching share of a transfer: per refunded line, or in proportion for amount-only refunds. This is off by default.
+* **A Stripe Connect platform account.** Your store's Stripe account must have Connect turned on, and each person you pay needs a connected account (an ID starting with acct_).
+* **The WooCommerce Stripe Payment Gateway**, taking payments on that same Stripe account. Other Stripe gateways work too if they save the Stripe charge or PaymentIntent ID on the order.
+* WooCommerce 8.2 or later.
 
-= Built to be safe with money =
+This plugin doesn't take payments itself.
 
-* Every transfer uses a Stripe idempotency key per order line, and a per-order lock stops overlapping jobs or webhooks from paying twice.
-* If a request times out, the retry reuses the same key, so Stripe returns the original transfer instead of creating a second one.
-* Webhook signatures are checked before the payload is used. Payloads and keys are never written to logs.
-* The bundled Stripe library is namespaced, so it can't clash with your Stripe payment gateway plugin.
+= Who it's for =
 
-= Works with your Stripe gateway =
+Stores that sell on behalf of others, or share revenue: publishers paying authors, shops selling consignment or dropship goods, event sites paying venues or hosts, course sites paying instructors, and small marketplaces.
 
-This plugin doesn't take payments. It works alongside any Stripe payment gateway plugin (such as WooCommerce Stripe Payment Gateway or Payment Plugins for Stripe WooCommerce), as long as that gateway takes payments on the same Stripe account you enter here. It finds the charge from the order's transaction ID, or from the PaymentIntent ID the gateway saves on the order.
+= Key features =
 
-= On the order screen =
-
-A "Split Transfers" box shows each line's status, amount, destination account, Stripe transfer ID and any reversals, including reversals still waiting to run after a refund. Failed transfers have a Retry button, and the result of a retry is shown at the top of the order. Every transfer, failure and reversal is also added as an order note. Times in the box use your site's timezone.
-
-On the Orders list, the "Split Transfers" filter shows orders with a failed transfer or a transfer waiting for available balance.
+* **Per product and per variation.** Split a percentage of the line total or a fixed amount per unit. Variations can follow the parent product, set their own split, or opt out.
+* **Per-product destination.** Each product can name its own connected account, or use the default account from the settings.
+* **Tied to the payment.** Each transfer uses the order's Stripe charge as its source, so Stripe holds the money until your payment's funds are available. Nothing is paid out before you have the money.
+* **Order currency.** Transfers use the order's currency, including zero-decimal (such as JPY) and three-decimal currencies.
+* **Balance fallback.** If an order has no Stripe charge, its split can wait and be paid from your Stripe balance once a balance.available webhook shows enough funds. You can turn this off.
+* **Optional reversals on refund.** Reverse the matching share of a transfer when you refund an order. Off by default.
+* **Safe with money.** One Stripe idempotency key per order line, a per-order lock, and verified webhook signatures, so a transfer is never sent twice. Payloads and keys are never written to logs.
+* **On the order screen.** A Split Transfers box shows each line's amount, destination, status, transfer ID, reversals and any reversal still pending. Failed transfers have a Retry button, and every transfer, failure and reversal is added as an order note.
+* **On the Orders list.** A Split Transfers filter shows orders with failed transfers or transfers waiting for balance.
+* **Fits your setup.** Keys can live in wp-config.php. Supports High-Performance Order Storage (HPOS). The bundled Stripe library is namespaced, so it can't clash with your gateway's copy.
 
 == Installation ==
 
-1. Install and activate the plugin. WooCommerce must be active.
-2. **Set up Stripe Connect.** In the Stripe Dashboard, turn on Connect for the account your store's Stripe gateway uses. That account is the "platform". Then add or onboard each account you want to pay (Connect › Accounts) and copy its ID, which starts with acct_.
-3. **Enter your keys.** Go to WooCommerce › Split Transfers. Choose Test or Live mode and enter the secret key (sk_… or a restricted rk_… key with write access to Transfers, and read access to Balance, Charges and PaymentIntents) for that mode. You can define keys in wp-config.php instead; constants override the settings page:
+1. **Install and activate** the plugin from Plugins › Add New. WooCommerce must be active.
+2. **Set up Stripe Connect.** In the Stripe Dashboard, turn on Connect for the account your store's Stripe gateway uses. This account is your "platform". Add or onboard each person you want to pay under Connect › Accounts, and copy their account ID (acct_…).
+3. **Open the settings** at WooCommerce › Split Transfers. Choose Test or Live mode.
+4. **Enter your secret key** for that mode: a standard secret key (sk_…) or a restricted key (rk_…) with write access to Transfers and read access to Balance, Charges and PaymentIntents. Saved keys are never shown again; the page shows only their last four characters.
+5. **Or put your keys in wp-config.php.** A constant overrides the settings page, and the page tells you when one is in use:
 
     define( 'STFWC_LIVE_SECRET_KEY', 'sk_live_…' );
     define( 'STFWC_LIVE_WEBHOOK_SECRET', 'whsec_…' );
     define( 'STFWC_TEST_SECRET_KEY', 'sk_test_…' );
     define( 'STFWC_TEST_WEBHOOK_SECRET', 'whsec_…' );
 
-4. **Set a default connected account** (optional) on the same page.
-5. **Add the webhook** (needed only for the balance fallback). In Stripe, go to Developers › Webhooks › Add endpoint. Use the URL shown on the settings page, which is `https://your-site.example/wp-json/split-transfers/v1/webhook`, and select the event **balance.available**. Paste the endpoint's signing secret (whsec_…) into the settings. Create separate endpoints for test and live mode.
-6. **Configure products.** Edit a product, open Product data › Split Transfers, tick "Split this product" and set the type, amount and (optionally) the connected account. For variable products, each variation has a "Split Transfers" option.
-7. Place a test order in Test mode and check the order's Split Transfers box.
+6. **Set a default connected account** (optional). It's used for any split product that doesn't name its own account.
+7. **Add the Stripe webhook** if you want the balance fallback. See "Setting up the Stripe webhook" below.
+8. **Set up products.** Edit a product and open Product data › Split Transfers. Tick "Split this product", choose Percentage or Fixed amount, enter the amount and, optionally, a connected account. For a variable product, each variation has a Split Transfers option: same as the parent, a custom split, or no split.
+9. **Test it.** In Test mode, place an order for a split product and check the order's Split Transfers box.
+
+== Setting up the Stripe webhook ==
+
+The webhook is only needed for the balance fallback, which pays orders that have no Stripe charge. Orders paid through your Stripe gateway don't need it.
+
+1. **Copy the endpoint URL** from WooCommerce › Split Transfers. With pretty permalinks it is `https://your-store.test/wp-json/split-transfers/v1/webhook` (with your own domain).
+2. **Add an endpoint in Stripe.** In the Stripe Dashboard, go to Developers › Webhooks and add an endpoint (Stripe calls it a destination). Choose events from **your account**, not connected accounts.
+3. **Select one event: balance.available.** It's the only event the plugin uses. Other events are accepted and ignored.
+4. **Paste the URL** and save.
+5. **Copy the signing secret.** Open the new endpoint and reveal its signing secret (whsec_…). Paste it into the matching webhook secret field in the settings, or define it in wp-config.php.
+6. **Repeat for the other mode.** Test mode and live mode have separate endpoints and separate signing secrets. Create the test endpoint while the Dashboard is in test mode (or a sandbox) and the live one in live mode, then save each secret in its own field: Test webhook signing secret or Live webhook signing secret.
+
+The plugin checks every webhook's signature before using it, and ignores events from the other mode.
 
 == Frequently Asked Questions ==
+
+= Which charge types does it support? =
+
+"Separate charges and transfers": the customer is charged on your platform account and the plugin then transfers the split. The plugin finds the charge from the order's transaction ID or the ID your gateway saves on the order. Charge IDs (ch_…) and payment IDs (py_…) are used directly, and PaymentIntent IDs (pi_…) are looked up to find their charge. Direct charges and destination charges, where the money already lands with the connected account, aren't supported.
+
+= What happens when no charge ID is found? =
+
+With the balance fallback on (the default), the split line waits with the status "Waiting for available balance". When Stripe sends a balance.available webhook, waiting lines are paid from your Stripe balance, oldest first, as far as your available balance in that currency allows. Orders that are cancelled, failed or refunded leave the queue. With the fallback off, the line is marked Failed instead.
+
+= What happens on a refund? =
+
+By default, nothing: the refund comes out of your balance and the connected account keeps its transfer. Turn on "Reverse the matching share of a transfer when an order is refunded" to create a transfer reversal for each refund: the refunded share of each refunded line, a proportional share for an amount-only refund, and everything left on a full refund. The order shows "Reversal pending" until the reversal runs in the background.
+
+= Can a reversal drive a connected account's balance negative? =
+
+Yes. If the connected account has already been paid out, Stripe still creates the reversal and doesn't return an error; the connected account's balance goes negative. Depending on the account type and your Connect settings, Stripe recovers it from that account's future funds or holds your platform responsible. Check the connected account's balance before refunding if that matters to you.
+
+= Can I transfer to a connected account in another country? =
+
+Often, yes. In testing, a USD transfer to a connected account in the UK was accepted. But cross-border transfers depend on the countries, currencies and account types involved, so check Stripe's cross-border payout rules for your platform and your connected accounts' countries before going live.
 
 = Which amount is the percentage taken from? =
 
@@ -66,41 +101,37 @@ The line total after coupons and discounts, excluding tax and shipping, less any
 
 = When does the connected account get the money? =
 
-The transfer is created as soon as the order is paid. Because it's tied to the charge, Stripe makes the funds available to the connected account when the original payment becomes available in your balance.
+The transfer is created as soon as the order is paid. Because it's tied to the charge, the funds become available to the connected account when your payment becomes available in your Stripe balance.
 
-= What currency is used? =
-
-The order's currency. Your Stripe account must be able to settle in that currency. Zero-decimal (e.g. JPY) and three-decimal currencies are handled.
-
-= Who pays Stripe fees? =
+= Who pays the Stripe fees? =
 
 Your platform account. Stripe's processing fee comes out of the charge in your balance; the transfer sends the full split amount.
 
-= Does it work with orders that weren't paid by Stripe? =
+= How does Retry work? =
 
-Only through the balance fallback, which pays from your Stripe balance. Turn the fallback off if you don't want that, or use the `stfwc_should_process_order` filter to skip some orders.
+A failed line has a Retry transfer button in the order's Split Transfers box. A retry uses the current product and plugin settings, so fix the cause first (the order note gives Stripe's reason). A notice on the order shows whether the transfer was sent, is waiting for balance, or failed again and why. Only failed lines can be retried, so a second click can't send a second transfer. After a timeout, a retry reuses the same idempotency key, so Stripe returns the original transfer if the first attempt went through. Waiting lines have no Retry button; they're paid automatically.
 
-= What happens on a refund? =
+= What does uninstalling remove? =
 
-By default, nothing: the refund comes out of your balance and the connected account keeps its transfer. Turn on "Reverse the matching share of a transfer when an order is refunded" to create a proportional transfer reversal for each refund, and the full remaining amount on a full refund.
-
-= A transfer failed. What now? =
-
-The order note gives Stripe's reason, for example an invalid connected account or a currency your account can't settle. Fix it, then click Retry transfer in the order's Split Transfers box. Retries pick up the current product and settings.
-
-= Can my Stripe gateway plugin's Stripe library conflict with this one? =
-
-No. The bundled stripe-php library lives in its own namespace (STFWC\Vendor\Stripe).
+Deleting the plugin removes its settings, any order locks, retry notices and pending background jobs. It keeps the transfer records on orders and the split settings on products, because they're part of your store's financial history. Transfers already made in Stripe are not affected.
 
 = Is any data sent anywhere else? =
 
-Only to Stripe's API (api.stripe.com), using your own keys, to create transfers and reversals and to read your balance, charges and PaymentIntents. Stripe's terms and privacy policy apply: https://stripe.com/legal and https://stripe.com/privacy.
+Only to Stripe's API, using your own keys. See External services below.
 
 = Developer hooks =
 
 * `stfwc_order_charge_id` filter: return a charge ID for an order when your gateway stores it somewhere unusual.
 * `stfwc_split_amount` filter: change a line's split amount (major units) before it's sent.
 * `stfwc_should_process_order` filter: decide whether an order gets transfers.
+
+== Screenshots ==
+
+1. Settings page: mode, secret keys (or wp-config.php constants), webhook URL, default connected account, balance fallback, refund reversals and log level.
+2. Product split fields under Product data › Split Transfers: percentage or fixed amount, and an optional connected account.
+3. Variation split fields: follow the parent product, set a custom split, or turn the split off for one variation.
+4. The Split Transfers box on an order: each line's amount, destination, status, transfer ID and reversals, with Retry on failed lines.
+5. The Split Transfers filter on the Orders list, showing orders with failed transfers.
 
 == External services ==
 
@@ -109,18 +140,18 @@ This plugin connects to the Stripe API (https://api.stripe.com) to create Transf
 == Changelog ==
 
 = 1.0.0 =
-* First public release, generalized from a single-site plugin.
+* First public release.
 * Per-product and per-variation splits: percentage or fixed amount, with a per-product or default connected account.
-* Transfers tied to the order's charge with source_transaction; balance.available fallback when no charge is found.
+* Transfers tied to the order's charge; balance.available fallback when no charge is found.
 * Order currency support, including zero-decimal and three-decimal currencies.
 * Idempotency keys per order line, a per-order lock and verified webhook signatures.
-* Optional proportional transfer reversals on refunds.
-* Split Transfers box on the order screen with retry, plus order notes.
-* Orders list filter for failed and waiting transfers.
-* Settings page with test/live keys and wp-config.php overrides; level-based logging.
+* Optional proportional transfer reversals on refunds, shown as pending until they run.
+* Split Transfers box on the order screen with retry and result notices, plus order notes.
+* Orders list filter for failed and waiting transfers (HPOS and legacy storage).
+* Settings page with test and live keys, wp-config.php overrides and level-based logging.
 * Compatible with WooCommerce High-Performance Order Storage (HPOS).
 
 == Upgrade Notice ==
 
 = 1.0.0 =
-First public release.
+First public release. Requires a Stripe Connect platform account and a Stripe payment gateway on the same account.
