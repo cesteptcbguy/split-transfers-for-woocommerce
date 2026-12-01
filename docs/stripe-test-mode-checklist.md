@@ -4,6 +4,8 @@ Run this against a real Stripe test-mode account with Connect, in wp-env at http
 
 Built from the plan in the project chat and checked against the code in `includes/`. Where the code and the plan disagree, the code wins and the difference is listed at the end under "Code vs plan".
 
+Setup is scripted: `npm run env:stripe-test` and `npm run stripe:listen` (see `docs/stripe-test-mode.md`). Section 5 covers checks that don't need Stripe: the admin UI, roles, storage modes, PHP 7.4 and the release zip on a clean site.
+
 ## Where to look
 
 - **Order meta box:** the "Split transfers" box on the order edit screen. One row per split line: amount, reversed amount, destination, status, transfer ID (links to the Stripe test dashboard), updated time. "Retry transfer" shows only on Failed or Waiting rows.
@@ -28,6 +30,7 @@ npx wp-env run cli wp eval 'print_r( wc_get_order( 123 )->get_meta( "_stfwc_tran
 - [ ] Switch the dashboard to test mode.
 - [ ] Enable Connect on the platform account. Platform profile: platform or marketplace. Note the platform country and settlement currency (assumed US / USD below).
 - [ ] Create connected account A: same country as the platform, USD. Express or Custom. Finish test onboarding so the `transfers` capability is Active. Copy its `acct_` ID.
+- [ ] Create connected account A2: same country and currency as A. Finish onboarding. Copy its `acct_` ID. Used by P6 and S4.
 - [ ] Create connected account B: a different country and currency (for example GB / GBP). Finish onboarding. Copy its `acct_` ID.
 - [ ] Copy the platform test secret key (`sk_test_...`).
 - [ ] Copy the platform test publishable key (`pk_test_...`) for the WooCommerce Stripe gateway.
@@ -37,27 +40,29 @@ npx wp-env run cli wp eval 'print_r( wc_get_order( 123 )->get_meta( "_stfwc_tran
 
 Stripe can't reach localhost. Use the Stripe CLI.
 
-- [ ] `stripe login` (test mode).
-- [ ] `stripe listen --events balance.available --forward-to localhost:8890/wp-json/split-transfers/v1/webhook`
-- [ ] Copy the `whsec_...` it prints. This is the test webhook signing secret. It is different from any dashboard endpoint secret.
+- [ ] Install it: `brew install stripe/stripe-cli/stripe`.
+- [ ] In a second terminal: `npm run stripe:listen`. It uses `STFWC_STRIPE_SECRET_KEY` from `.env.stripe-test`, so it listens to the same account. If that's a restricted key and the CLI refuses it, run `stripe login` and blank that line.
+- [ ] It prints the `whsec_...` signing secret. This is different from any dashboard endpoint secret. Paste it into `.env.stripe-test` as `STFWC_WEBHOOK_SECRET`, then rerun `npm run env:stripe-test` in the first terminal.
 - [ ] Keep the listener running for the whole run.
 
 If you also want the WooCommerce Stripe gateway to get its own webhooks (needed only for refunds started in the Stripe dashboard, see scenario 10), run a second listener forwarding to the gateway's endpoint (`localhost:8890/?wc-api=wc_stripe`) and give the gateway that second `whsec_`.
 
 ## 3. WordPress setup
 
-- [ ] wp-env running at http://localhost:8890.
-- [ ] Install and activate WooCommerce Stripe Payment Gateway. Test mode on, same platform test keys.
+- [ ] `cp .env.stripe-test.example .env.stripe-test` and fill in the test keys. Set `STFWC_DEFAULT_ACCOUNT` to account A. Leave `STFWC_WEBHOOK_SECRET` blank until section 2.
+- [ ] `npm run env:stripe-test`. It:
+  - [ ] Asks Stripe which account each key belongs to, and stops if the plugin and gateway keys differ or if account A isn't connected to the platform.
+  - [ ] Starts wp-env at http://localhost:8890 (`admin` / `password`).
+  - [ ] Turns the stripe-mock override off and sets `STFWC_TEST_SECRET_KEY` and `STFWC_TEST_WEBHOOK_SECRET` in wp-env's wp-config.php (not in this repo).
+  - [ ] Sets plugin mode Test, default account A, log level Debug.
+  - [ ] Installs WooCommerce Stripe Payment Gateway and sets it to test mode with the same account.
+- [ ] Read its "Check" output: stripe-mock override `off`, both keys from `STFWC_TEST_...` constants, gateway test mode `yes`, gateway connected `yes`. Requests must show up in Stripe Developers > Logs.
 - [ ] Store currency USD. Add a tax rate (for example 8%) so tax shows on orders.
-- [ ] Keys: either enter them on WooCommerce > Split Transfers, or set wp-config constants. The real constant names are `STFWC_TEST_SECRET_KEY` and `STFWC_TEST_WEBHOOK_SECRET`. There is no constant for the default account or mode. A gitignored `.wp-env.override.json` with a `config` block is a safe place for the constants.
 - [ ] Settings page (WooCommerce > Split Transfers):
-  - [ ] Mode: Test.
-  - [ ] Default connected account: account A.
+  - [ ] Both key fields say "Using the STFWC_TEST_... constant".
   - [ ] Balance fallback: on (default).
   - [ ] Reverse transfers on refund: on. It is off by default, so turn it on for the refund scenarios.
-  - [ ] Log level: Debug.
-- [ ] Confirm the settings page shows "Using the STFWC_... constant" if you used constants.
-- [ ] Confirm the stripe-mock override is not active. Nothing in this repo adds the `stfwc_stripe_client_config` filter, so check for a mu-plugin or override in wp-env that sets `api_base`. If one exists, disable it. Requests must show up in Stripe Developers > Logs.
+- [ ] Don't enter keys on the settings page or in a `.wp-env.override.json`. The constants override the settings page, and a second copy of the keys is one more file to leak.
 
 ### Test products
 
@@ -124,7 +129,7 @@ The plugin only waits for balance when it can't find a charge on the order. A no
 - [ ] Expected: line status "Waiting for available balance". Order note says it will be paid from the Stripe balance. `_stfwc_awaiting_balance` = `yes`.
 - [ ] Steps, part 2:
   - [ ] Make sure platform available USD balance is at least $40. A charge with `4000 0000 0000 0077` adds available funds.
-  - [ ] Trigger the webhook: `stripe trigger balance.available` (or wait for the real event from the 0077 charge).
+  - [ ] Trigger the webhook: `stripe trigger balance.available`. If the CLI says it can't trigger that event, wait for the real event from the 0077 charge instead.
   - [ ] Run pending jobs.
 - [ ] Expected: listener shows 200. A `stfwc_process_balance_queue` action ran. Line becomes Transferred with no `source_transaction`. `_stfwc_awaiting_balance` is gone.
 - [ ] Verify: meta box, Stripe transfer (no source transaction), log lines `queued balance check` and `transfer tr_... created`.
@@ -206,10 +211,14 @@ The webhook only queues a balance check. Protection against duplicates comes fro
 ### S15. Unknown outcome reuses the idempotency key
 
 - [ ] Network failure:
-  - [ ] Add a temporary mu-plugin that filters `stfwc_stripe_client_config` and sets `api_base` to an unreachable host.
+  - [ ] Point the dev mu-plugin at a port nothing listens on:
+    ```
+    npx wp-env run cli wp config set STFWC_DEV_STRIPE_MOCK true --raw
+    npx wp-env run cli wp config set STFWC_DEV_STRIPE_MOCK_URL http://host.docker.internal:1
+    ```
   - [ ] Buy P1.
   - [ ] Expected: Failed with "Could not reach Stripe (network error). A retry reuses the same request key..." Record has `reuse_key` = true, attempt stays 1.
-  - [ ] Remove the mu-plugin. Click Retry.
+  - [ ] Rerun `npm run env:stripe-test` (it deletes both constants). Click Retry.
   - [ ] Expected: transfer created with key ending `-1` (not `-2`).
 - [ ] Idempotent replay (proves no duplicate when the first request did succeed):
   - [ ] Take a Transferred line. With WP-CLI, set its record `status` to `failed` and `reuse_key` to true. Keep `attempt` the same.
@@ -221,19 +230,111 @@ The webhook only queues a balance check. Protection against duplicates comes fro
 - [ ] `curl -X POST localhost:8890/wp-json/split-transfers/v1/webhook` with no header. Expected: 400 `missing_signature`.
 - [ ] Same with a junk `Stripe-Signature` header. Expected: 400 `invalid_signature`. Log: `signature verification failed`. Payload not logged.
 - [ ] Clear the test webhook secret and send an event. Expected: 400 `not_configured`.
-- [ ] Switch the plugin to Live mode (no live keys) and trigger a test event. Expected: 200, ignored, debug log says the mode does not match.
-- [ ] Switch back to Test.
+  - The settings page can't clear it, because the constant overrides the field. Blank `STFWC_WEBHOOK_SECRET` in `.env.stripe-test` and rerun `npm run env:stripe-test`. Put it back afterwards.
+- [ ] Mode mismatch. Live mode reads the live webhook secret, so with none set every event gets 400 `not_configured` before the mode check runs. To test the mode check:
+  - [ ] Set the live secret to your listen secret: `npx wp-env run cli wp config set STFWC_LIVE_WEBHOOK_SECRET whsec_...`
+  - [ ] Switch the plugin to Live mode and trigger a test event.
+  - [ ] Expected: 200, ignored, debug log says the mode does not match.
+  - [ ] `npx wp-env run cli wp config delete STFWC_LIVE_WEBHOOK_SECRET` and switch back to Test.
 
 ### S17. Zero amount
 
 - [ ] Steps: a 100% coupon on P1.
 - [ ] Expected: row status Skipped, "Split amount is zero." No Stripe request.
 
-## 5. Wrap up
+## 5. Beyond Stripe
+
+These don't need the Stripe dashboard. S18 to S21 use this wp-env. S22 to S24 use a separate clean site, because this wp-env's plugin folder is your source checkout: uninstalling the plugin here would delete it.
+
+The commands in S20 and S22 to S24 were run once on 2026-12-01 (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3 and 7.4.33) and worked as written.
+
+### S18. Product and variation fields saved through the editor
+
+Earlier checks only rendered these screens. This saves them the way a store owner would.
+
+- [ ] Edit P1. Set the split amount to 150 (Percentage) and click Update. Expected: saved as 100.
+- [ ] Set the connected account to `not-an-account` and click Update. Expected: an error notice says the ID must look like `acct_1234...`, the field is saved blank, and the line uses the default account (check with a test order).
+- [ ] Set amount to -5. Expected: saved as 0. A zero amount means "no split", so a new P1 order has no row in the Split transfers box and no transfer. (A Skipped row only appears when a valid rule works out to zero, as in S17.)
+- [ ] P4 variations: change V2 to Fixed, 3, account A2, then click the variations panel's "Save changes" (an AJAX save, separate from Update). Reload the page. Expected: the values are still there. Buy V2. Expected: $3.00 to A2.
+- [ ] Set V3 back to "Same as parent product", save, reload. Expected: it sticks, and a new order for V3 gets the parent's 25%.
+
+### S19. Shop Manager role
+
+- [ ] Users > Add New, role Shop manager. Log in as that user in a private window.
+- [ ] Expected: WooCommerce > Split Transfers is in the menu. Change the log level and save. Expected: "Settings saved", no "Sorry, you are not allowed" screen.
+- [ ] Open an order with a Failed row (from S11) and click Retry transfer. Expected: it runs and shows the result notice.
+- [ ] As a Customer-role user, open `/wp-admin/admin-post.php?action=stfwc_retry_transfer&order_id=1&item_id=1`. Expected: WooCommerce sends the customer to My account (it blocks customers from wp-admin). If it doesn't, the plugin's nonce check shows "The link you followed has expired." Either way, no transfer and no new order note.
+
+### S20. Legacy order storage (HPOS off)
+
+This wp-env uses HPOS. The order screen is a different page with HPOS off, so check the meta box and Retry there too.
+
+- [ ] Switch to legacy storage:
+  ```
+  npx wp-env run cli bash -c 'wp wc hpos sync && wp wc hpos disable'
+  ```
+- [ ] Rerun S1 and S11 (including Retry). Expected: same results. The order URL is `post.php?post=<id>&action=edit` instead of `admin.php?page=wc-orders`.
+- [ ] Run S6 once. Expected: the balance job finds the waiting order (the lookup by `_stfwc_awaiting_balance` works on both storage types).
+- [ ] Switch back:
+  ```
+  npx wp-env run cli bash -c 'wp wc hpos sync && wp wc hpos enable'
+  ```
+
+### S21. PHP 7.4
+
+- [ ] Create `.wp-env.override.json` (gitignored) with `{ "phpVersion": "7.4" }`. Run `npx wp-env start --update`, then `npm run env:stripe-test`.
+- [ ] Check: `npx wp-env run cli wp eval 'echo PHP_VERSION;'` prints 7.4.x.
+- [ ] Rerun S1, S8 and S11 against real Stripe. Expected: same results, no PHP warnings in the log or on screen.
+- [ ] Delete `.wp-env.override.json` and run `npx wp-env start --update` to go back to 8.3.
+
+### S22. The release zip on a clean site
+
+Everything above runs the source checkout. This installs the zip you'd upload to WordPress.org.
+
+- [ ] `npm run build` in this repo.
+- [ ] Make a folder outside the repo, for example `~/wp-clean-test`, containing this `.wp-env.json` (put your repo's absolute path in `mappings`):
+  ```json
+  {
+    "core": null,
+    "port": 8892,
+    "testsEnvironment": false,
+    "mappings": {
+      "release": "/Users/<you>/Desktop/Portfolio Builds/split-transfers-for-woocommerce/build"
+    }
+  }
+  ```
+- [ ] In that folder: `npx @wordpress/env@12 start`. The site is at http://localhost:8892.
+- [ ] `npx @wordpress/env@12 run cli wp plugin install release/split-transfers-for-woocommerce-1.0.0.zip`
+- [ ] Do S23 now, before WooCommerce is installed.
+- [ ] `npx @wordpress/env@12 run cli wp plugin install woocommerce --activate`, then activate Split Transfers.
+- [ ] Expected: no PHP warnings on the front page or in wp-admin. One "translation loading for the woocommerce domain was triggered too early" notice may appear on the first command after WooCommerce installs. That's WooCommerce's own setup, not this plugin, and it doesn't repeat.
+- [ ] Open WooCommerce > Split Transfers and a product's Split transfer tab. Expected: both render.
+- [ ] Optional: enter your test keys on this site's settings page and run S1 here. That's the only scenario run against the exact files you'd ship.
+
+### S23. Dependency guard
+
+- [ ] On the clean site, before WooCommerce is installed: `npx @wordpress/env@12 run cli wp plugin activate split-transfers-for-woocommerce`.
+- [ ] Expected: refused, "Split Transfers for WooCommerce requires 1 plugin to be installed and activated: woocommerce."
+- [ ] Also check Plugins in wp-admin: the Activate link is unavailable and the row names WooCommerce as required.
+
+### S24. Uninstall
+
+Clean site only.
+
+- [ ] Place an order with a split product so it has transfer records. Save the plugin settings once.
+- [ ] Plugins > Deactivate, then Delete.
+- [ ] Expected:
+  - [ ] `npx @wordpress/env@12 run cli wp option get stfwc_settings` fails ("Could not get 'stfwc_settings' option").
+  - [ ] No `stfwc_lock_` rows, and no pending `stfwc_` actions under Tools > Scheduled Actions.
+  - [ ] The order still has its `_stfwc_transfers` meta (and the order notes).
+  - [ ] Product split settings (`_stfwc_*` product meta) are still there. That's on purpose; see uninstall.php.
+- [ ] Remove the clean site: `npx @wordpress/env@12 destroy --force` in that folder, then delete the folder.
+
+## 6. Wrap up
 
 - [ ] Save the Stripe error messages from S7 and S9 for the readme FAQ.
-- [ ] Clear test keys from settings or constants if this database will be reused for screenshots.
-- [ ] Set log level back to Errors.
+- [ ] `npm run env:e2e`. It removes the real test keys from wp-config and turns the mock back on. Then `docker stop stfwc-stripe-mock`.
+- [ ] Set log level back to Errors if this database will be reused for screenshots.
 - [ ] Stop the Stripe CLI listener.
 
 ## Code vs plan
@@ -246,7 +347,8 @@ Differences between the plan in chat and what the code does:
 4. **Failed transfers never retry by themselves.** The plan says to confirm a 4xx is "not retried forever". Nothing is retried automatically, for 4xx or for timeouts. The Stripe library retries network errors up to 2 times inside one request (`max_network_retries`). After that, the line stays Failed until someone clicks Retry. Only a locked order is rescheduled (after 60 seconds). The "same key on unknown outcome" rule applies to the manual Retry.
 5. **409 and 429 count as unknown outcome,** along with timeouts and 5xx. They keep the same key on Retry.
 6. **No Retry for failed reversals.** A failed reversal only adds an order note telling the admin to reverse it in Stripe. A later full refund would pick up the missed amount, but a partial one would not.
-7. **wp-config constant names in the Claude Code prompt are wrong.** The prompt uses `STFWC_STRIPE_SECRET_KEY`, `STFWC_WEBHOOK_SECRET` and `STFWC_DEFAULT_ACCOUNT`. The code reads `STFWC_TEST_SECRET_KEY`, `STFWC_LIVE_SECRET_KEY`, `STFWC_TEST_WEBHOOK_SECRET` and `STFWC_LIVE_WEBHOOK_SECRET`. There is no constant for the default account or mode; those are settings only.
-8. **The stripe-mock wiring is not in this repo.** Nothing here adds the `stfwc_stripe_client_config` filter, and there is no tests folder. The prompt's "disable the stripe-mock override" step needs to find where that lives.
+7. **Resolved: constant names.** `STFWC_STRIPE_SECRET_KEY`, `STFWC_WEBHOOK_SECRET` and `STFWC_DEFAULT_ACCOUNT` are the variable names in `.env.stripe-test`. `npm run env:stripe-test` maps the first two to the constants the code reads (`STFWC_TEST_SECRET_KEY`, `STFWC_TEST_WEBHOOK_SECRET`) and saves the default account as a setting. There is still no constant for the default account or mode, and the live constants (`STFWC_LIVE_...`) are never set by the scripts.
+8. **Resolved: stripe-mock wiring.** It's `dev/mu-plugins/stfwc-dev-stripe-mock.php`. It does nothing unless `STFWC_DEV_STRIPE_MOCK` is set in wp-config.php. `npm run env:e2e` sets it and `npm run env:stripe-test` deletes it. Its check output reports the override as `off`.
 9. **Duplicate webhook delivery** is not deduplicated by event ID. It is safe because the webhook only queues a balance check and paid lines are skipped. S14 tests that.
-10. **This docs/ folder will ship in the release zip.** `.distignore` does not exclude `docs/`. Add `/docs` to `.distignore` before the next build, or move this file.
+10. **Resolved: docs/ in the release zip.** `/docs` and `/dev` are in `.distignore`. `npm run build` leaves both out.
+11. **In live mode the webhook returns `not_configured` before checking the event's mode** when no live webhook secret is set. The mode check only runs once a secret exists for the plugin's current mode. S16 covers both.
