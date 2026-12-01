@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# npm run test:e2e — regression tests against wp-env in e2e mode (stripe-mock). Run npm run env:e2e first.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+# shellcheck source=bin/env-common.sh
+. bin/env-common.sh
+
+status=0
+echo "== tests/e2e/regressions.php"
+wp_exec "" 'wp eval-file wp-content/plugins/split-transfers-for-woocommerce/tests/e2e/regressions.php' || status=1
+echo
+echo "== tests/e2e/settings-page-http.sh"
+bash tests/e2e/settings-page-http.sh || status=1
+exit "$status"

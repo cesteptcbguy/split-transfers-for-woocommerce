@@ -134,10 +134,27 @@ final class Settings_Page {
 		$level              = isset( $input['log_level'] ) ? sanitize_key( $input['log_level'] ) : 'error';
 		$clean['log_level'] = isset( Logger::LEVELS[ $level ] ) ? $level : 'error';
 
-		$clean['balance_fallback']  = empty( $input['balance_fallback'] ) ? 'no' : 'yes';
-		$clean['reverse_on_refund'] = empty( $input['reverse_on_refund'] ) ? 'no' : 'yes';
+		$clean['balance_fallback']  = self::checkbox( $input, 'balance_fallback' );
+		$clean['reverse_on_refund'] = self::checkbox( $input, 'reverse_on_refund' );
 
 		return $clean;
+	}
+
+	/**
+	 * Read a checkbox as yes/no. An unchecked box is absent from the form, so it saves as no.
+	 *
+	 * The first save of a new option runs sanitize twice (update_option() hands the cleaned value
+	 * to add_option(), which sanitizes it again), so a stored "no" must also read as off.
+	 *
+	 * @param array  $input Submitted (or already sanitized) settings.
+	 * @param string $key   Setting key.
+	 * @return string yes or no.
+	 */
+	private static function checkbox( array $input, $key ) {
+		if ( ! isset( $input[ $key ] ) ) {
+			return 'no';
+		}
+		return in_array( (string) $input[ $key ], array( '1', 'yes' ), true ) ? 'yes' : 'no';
 	}
 
 	/**
@@ -168,6 +185,10 @@ final class Settings_Page {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Split Transfers for WooCommerce', 'split-transfers-for-woocommerce' ); ?></h1>
+			<?php
+			// Core prints these only on Settings screens (options-head.php), not under the WooCommerce menu.
+			settings_errors();
+			?>
 			<p><?php esc_html_e( 'Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split transfer.', 'split-transfers-for-woocommerce' ); ?></p>
 
 			<form method="post" action="options.php">

@@ -34,10 +34,21 @@ final class Transfer_Processor {
 	 */
 	public static function maybe_queue( $order_id ) {
 		$order = wc_get_order( $order_id );
-		if ( ! $order instanceof \WC_Order || ! self::should_process( $order ) || ! Split_Rules::order_has_splits( $order ) ) {
+		if ( ! $order instanceof \WC_Order || ! self::should_process( $order ) ) {
 			return;
 		}
 		$records = Transfer_Records::get( $order );
+
+		// Lines left waiting when the order was dropped from the balance queue (for example, it was
+		// cancelled) go back in the queue if the order is paid again.
+		if ( 'yes' !== $order->get_meta( Transfer_Records::META_AWAITING ) && Transfer_Records::has_awaiting( $records ) ) {
+			Transfer_Records::set( $order, $records );
+			$order->save();
+		}
+
+		if ( ! Split_Rules::order_has_splits( $order ) ) {
+			return;
+		}
 		foreach ( $order->get_items() as $item_id => $item ) {
 			if ( ! isset( $records[ $item_id ] ) && Split_Rules::for_item( $item ) ) {
 				self::enqueue_order( $order->get_id() );
@@ -76,27 +87,49 @@ final class Transfer_Processor {
 	 * Action Scheduler callback after balance.available: pay waiting lines that now fit.
 	 */
 	public static function run_balance_job() {
-		$order_ids = wc_get_orders(
-			array(
-				'limit'      => self::BALANCE_BATCH,
-				'return'     => 'ids',
-				'orderby'    => 'date',
-				'order'      => 'ASC',
-				'meta_key'   => Transfer_Records::META_AWAITING, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Small flagged set; removed once paid.
-				'meta_value' => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- See above.
-			)
-		);
-		if ( empty( $order_ids ) ) {
-			return;
-		}
+		$available = null;
+		$offset    = 0;
+		$processed = 0;
 
-		$available = self::available_balance();
-		if ( null === $available ) {
-			return;
-		}
+		// Up to BALANCE_BATCH eligible orders per run, oldest first. Orders that are no longer
+		// eligible (cancelled, failed, refunded…) leave the queue in process_order() and don't use up
+		// the batch. Each page starts after the orders that are still queued, so the loop always moves
+		// forward and ends.
+		while ( $processed < self::BALANCE_BATCH ) {
+			$order_ids = wc_get_orders(
+				array(
+					'limit'      => self::BALANCE_BATCH,
+					'offset'     => $offset,
+					'return'     => 'ids',
+					'orderby'    => 'date',
+					'order'      => 'ASC',
+					'meta_key'   => Transfer_Records::META_AWAITING, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Small flagged set; removed once paid.
+					'meta_value' => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- See above.
+				)
+			);
+			if ( empty( $order_ids ) ) {
+				return;
+			}
 
-		foreach ( $order_ids as $order_id ) {
-			self::process_order( (int) $order_id, 0, $available );
+			if ( null === $available ) {
+				$available = self::available_balance();
+				if ( null === $available ) {
+					return;
+				}
+			}
+
+			foreach ( $order_ids as $order_id ) {
+				if ( 'skipped' !== self::process_order( (int) $order_id, 0, $available ) ) {
+					++$processed;
+				}
+				$order = wc_get_order( $order_id );
+				if ( $order && 'yes' === $order->get_meta( Transfer_Records::META_AWAITING ) ) {
+					++$offset; // Still queued, so later pages must skip it.
+				}
+				if ( $processed >= self::BALANCE_BATCH ) {
+					return;
+				}
+			}
 		}
 	}
 
@@ -169,7 +202,11 @@ final class Transfer_Processor {
 
 		try {
 			$order = wc_get_order( $order_id );
-			if ( ! $order instanceof \WC_Order || ! self::should_process( $order ) ) {
+			if ( ! $order instanceof \WC_Order ) {
+				return 'skipped';
+			}
+			if ( ! self::should_process( $order ) ) {
+				self::leave_balance_queue( $order );
 				return 'skipped';
 			}
 
@@ -208,6 +245,21 @@ final class Transfer_Processor {
 		} finally {
 			Order_Lock::release( $order_id, $token );
 		}
+	}
+
+	/**
+	 * Take an order that is no longer eligible out of the balance queue. Its records keep their
+	 * status, so maybe_queue() can put it back if the order is paid again.
+	 *
+	 * @param \WC_Order $order Order.
+	 */
+	private static function leave_balance_queue( \WC_Order $order ) {
+		if ( 'yes' !== $order->get_meta( Transfer_Records::META_AWAITING ) ) {
+			return;
+		}
+		$order->delete_meta_data( Transfer_Records::META_AWAITING );
+		$order->save();
+		Logger::info( sprintf( 'Order %d is no longer eligible (status: %s); removed from the balance queue.', $order->get_id(), $order->get_status() ) );
 	}
 
 	/**

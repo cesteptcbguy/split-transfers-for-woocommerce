@@ -9,6 +9,7 @@
     "env:stop": "wp-env stop",
     "env:stripe-test": "bash bin/stripe-test-env.sh",
     "env:e2e": "bash bin/e2e-env.sh",
+    "test:e2e": "bash tests/e2e/run.sh",
     "stripe:listen": "bash bin/stripe-listen.sh",
     "build": "bash bin/build.sh",
     "plugin-check": "npm run build && wp-env run cli wp plugin check wp-content/plugins/split-transfers-for-woocommerce/build/split-transfers-for-woocommerce"

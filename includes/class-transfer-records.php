@@ -42,18 +42,26 @@ final class Transfer_Records {
 	public static function set( \WC_Order $order, array $records ) {
 		$order->update_meta_data( self::META, $records );
 
-		$awaiting = false;
-		foreach ( $records as $record ) {
-			if ( self::STATUS_AWAITING === $record['status'] ) {
-				$awaiting = true;
-				break;
-			}
-		}
-		if ( $awaiting ) {
+		if ( self::has_awaiting( $records ) ) {
 			$order->update_meta_data( self::META_AWAITING, 'yes' );
 		} else {
 			$order->delete_meta_data( self::META_AWAITING );
 		}
+	}
+
+	/**
+	 * Whether any record is waiting for available balance.
+	 *
+	 * @param array $records Records keyed by item ID.
+	 * @return bool
+	 */
+	public static function has_awaiting( array $records ) {
+		foreach ( $records as $record ) {
+			if ( self::STATUS_AWAITING === $record['status'] ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
