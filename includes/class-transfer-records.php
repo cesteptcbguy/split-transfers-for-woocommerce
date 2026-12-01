@@ -81,6 +81,20 @@ final class Transfer_Records {
 	}
 
 	/**
+	 * End a message with exactly one sentence mark, so notes can follow it with another sentence.
+	 *
+	 * @param string $message Message, with or without a closing period.
+	 * @return string
+	 */
+	public static function as_sentence( $message ) {
+		$message = trim( (string) $message );
+		if ( '' === $message || preg_match( '/[.!?…]$/u', $message ) ) {
+			return $message;
+		}
+		return $message . '.';
+	}
+
+	/**
 	 * Timestamp in the site's timezone for notes and the meta box.
 	 *
 	 * @param int|null $timestamp Unix timestamp; now when null.

@@ -189,7 +189,7 @@ final class Settings_Page {
 			// Core prints these only on Settings screens (options-head.php), not under the WooCommerce menu.
 			settings_errors();
 			?>
-			<p><?php esc_html_e( 'Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split transfer.', 'split-transfers-for-woocommerce' ); ?></p>
+			<p><?php esc_html_e( 'Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split Transfers.', 'split-transfers-for-woocommerce' ); ?></p>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( self::GROUP ); ?>

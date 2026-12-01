@@ -26,7 +26,7 @@ final class Product_Fields {
 	 */
 	public static function add_tab( $tabs ) {
 		$tabs['stfwc'] = array(
-			'label'    => __( 'Split transfer', 'split-transfers-for-woocommerce' ),
+			'label'    => __( 'Split Transfers', 'split-transfers-for-woocommerce' ),
 			'target'   => 'stfwc_product_data',
 			'class'    => array(),
 			'priority' => 75,
@@ -151,7 +151,7 @@ final class Product_Fields {
 				array(
 					'id'            => "stfwc_variation_mode_{$loop}",
 					'name'          => "stfwc_variation_mode[{$loop}]",
-					'label'         => __( 'Split transfer', 'split-transfers-for-woocommerce' ),
+					'label'         => __( 'Split Transfers', 'split-transfers-for-woocommerce' ),
 					'wrapper_class' => 'form-row form-row-full',
 					'options'       => array(
 						'parent' => __( 'Same as parent product', 'split-transfers-for-woocommerce' ),
@@ -243,7 +243,7 @@ final class Product_Fields {
 		if ( '' !== $destination && ! Settings::is_account_id( $destination ) ) {
 			$destination = '';
 			if ( class_exists( \WC_Admin_Meta_Boxes::class ) ) {
-				\WC_Admin_Meta_Boxes::add_error( __( 'Split transfer: the connected account ID must look like acct_1234…. The default account will be used instead.', 'split-transfers-for-woocommerce' ) );
+				\WC_Admin_Meta_Boxes::add_error( __( 'Split Transfers: the connected account ID must start with acct_. The default account will be used instead.', 'split-transfers-for-woocommerce' ) );
 			}
 		}
 		$product->update_meta_data( Split_Rules::META_DESTINATION, $destination );

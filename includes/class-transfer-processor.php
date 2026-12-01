@@ -400,12 +400,11 @@ final class Transfer_Processor {
 
 		$order->add_order_note(
 			sprintf(
-				/* translators: 1: amount, 2: connected account ID, 3: product name, 4: date and time, 5: Stripe transfer ID */
-				__( 'Split transfer of %1$s to %2$s for "%3$s" created %4$s. Transfer ID: %5$s', 'split-transfers-for-woocommerce' ),
+				/* translators: 1: amount, 2: connected account ID, 3: product name, 4: Stripe transfer ID */
+				__( 'Split transfer of %1$s to %2$s for "%3$s" created. Transfer ID: %4$s', 'split-transfers-for-woocommerce' ),
 				Money::format( $record['amount'], $record['currency'] ),
 				$record['destination'],
 				$record['name'],
-				Transfer_Records::format_time( $record['updated'] ),
 				$transfer->id
 			)
 		);
@@ -430,11 +429,11 @@ final class Transfer_Processor {
 
 		$order->add_order_note(
 			sprintf(
-				/* translators: 1: amount, 2: product name, 3: error message */
-				__( 'Split transfer of %1$s for "%2$s" failed (%3$s). You can retry it from the Split transfers box.', 'split-transfers-for-woocommerce' ),
+				/* translators: 1: amount, 2: product name, 3: error message, ending with a period */
+				__( 'Split transfer of %1$s for "%2$s" failed: %3$s You can retry it from the Split Transfers box.', 'split-transfers-for-woocommerce' ),
 				Money::format( $record['amount'], $record['currency'] ),
 				$record['name'],
-				$message
+				Transfer_Records::as_sentence( $message )
 			)
 		);
 		Logger::error( sprintf( 'Order %d item %d: transfer failed: %s', $order->get_id(), $record['item_id'], $message ) );

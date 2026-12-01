@@ -38,7 +38,9 @@ This plugin doesn't take payments. It works alongside any Stripe payment gateway
 
 = On the order screen =
 
-A "Split transfers" box shows each line's status, amount, destination account, Stripe transfer ID and any reversals. Failed transfers have a Retry button. Every transfer, failure and reversal is also added as an order note, with times in your site's timezone.
+A "Split Transfers" box shows each line's status, amount, destination account, Stripe transfer ID and any reversals, including reversals still waiting to run after a refund. Failed transfers have a Retry button, and the result of a retry is shown at the top of the order. Every transfer, failure and reversal is also added as an order note. Times in the box use your site's timezone.
+
+On the Orders list, the "Split Transfers" filter shows orders with a failed transfer or a transfer waiting for available balance.
 
 == Installation ==
 
@@ -53,8 +55,8 @@ A "Split transfers" box shows each line's status, amount, destination account, S
 
 4. **Set a default connected account** (optional) on the same page.
 5. **Add the webhook** (needed only for the balance fallback). In Stripe, go to Developers › Webhooks › Add endpoint. Use the URL shown on the settings page, which is `https://your-site.example/wp-json/split-transfers/v1/webhook`, and select the event **balance.available**. Paste the endpoint's signing secret (whsec_…) into the settings. Create separate endpoints for test and live mode.
-6. **Configure products.** Edit a product, open Product data › Split transfer, tick "Split this product" and set the type, amount and (optionally) the connected account. For variable products, each variation has a "Split transfer" option.
-7. Place a test order in Test mode and check the order's Split transfers box.
+6. **Configure products.** Edit a product, open Product data › Split Transfers, tick "Split this product" and set the type, amount and (optionally) the connected account. For variable products, each variation has a "Split Transfers" option.
+7. Place a test order in Test mode and check the order's Split Transfers box.
 
 == Frequently Asked Questions ==
 
@@ -84,7 +86,7 @@ By default, nothing: the refund comes out of your balance and the connected acco
 
 = A transfer failed. What now? =
 
-The order note gives Stripe's reason, for example an invalid connected account or a currency your account can't settle. Fix it, then click Retry transfer in the order's Split transfers box. Retries pick up the current product and settings.
+The order note gives Stripe's reason, for example an invalid connected account or a currency your account can't settle. Fix it, then click Retry transfer in the order's Split Transfers box. Retries pick up the current product and settings.
 
 = Can my Stripe gateway plugin's Stripe library conflict with this one? =
 
@@ -113,7 +115,8 @@ This plugin connects to the Stripe API (https://api.stripe.com) to create Transf
 * Order currency support, including zero-decimal and three-decimal currencies.
 * Idempotency keys per order line, a per-order lock and verified webhook signatures.
 * Optional proportional transfer reversals on refunds.
-* Split transfers box on the order screen with retry, plus order notes.
+* Split Transfers box on the order screen with retry, plus order notes.
+* Orders list filter for failed and waiting transfers.
 * Settings page with test/live keys and wp-config.php overrides; level-based logging.
 * Compatible with WooCommerce High-Performance Order Storage (HPOS).
 

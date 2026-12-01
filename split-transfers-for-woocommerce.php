@@ -38,6 +38,7 @@ require_once STFWC_DIR . 'includes/class-webhook-controller.php';
 require_once STFWC_DIR . 'includes/class-settings-page.php';
 require_once STFWC_DIR . 'includes/class-product-fields.php';
 require_once STFWC_DIR . 'includes/class-order-meta-box.php';
+require_once STFWC_DIR . 'includes/class-order-list-filter.php';
 require_once STFWC_DIR . 'includes/class-plugin.php';
 
 add_action(

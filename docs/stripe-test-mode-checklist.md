@@ -8,7 +8,7 @@ Setup is scripted: `npm run env:stripe-test` and `npm run stripe:listen` (see `d
 
 ## Where to look
 
-- **Order meta box:** the "Split transfers" box on the order edit screen. One row per split line: amount, reversed amount, destination, status, transfer ID (links to the Stripe test dashboard), updated time. "Retry transfer" shows only on Failed or Waiting rows.
+- **Order meta box:** the "Split Transfers" box on the order edit screen. One row per split line: amount, reversed amount (and "Reversal pending" until a queued reversal runs), destination, status, transfer ID (links to the Stripe test dashboard), updated time. "Retry transfer" shows only on Failed rows; Waiting rows say they're paid automatically. A retry's result shows as a notice on that order and inside the box.
 - **Order notes:** every transfer, wait, failure and reversal adds a note.
 - **Plugin log:** WooCommerce > Status > Logs, source `split-transfers-for-woocommerce`. Set log level to Debug for this run.
 - **Scheduled actions:** WooCommerce > Status > Scheduled Actions, search `stfwc`. Hooks: `stfwc_process_order`, `stfwc_process_balance_queue`, `stfwc_process_refund`. Group: `split-transfers-for-woocommerce`.
@@ -142,7 +142,7 @@ The plugin only waits for balance when it can't find a charge on the order. A no
 - [ ] Expected: the plugin sends a USD transfer tied to the USD charge. Record what Stripe does. Likely a 4xx (cross-border transfer not allowed for this platform, or a currency error). It may also succeed and convert.
 - [ ] If it fails:
   - [ ] Meta box: Failed, with the Stripe error code and message.
-  - [ ] Order note: "failed (...). You can retry it from the Split transfers box."
+  - [ ] Order note: "failed: <reason>. You can retry it from the Split Transfers box." (one period before "You")
   - [ ] Log: `transfer failed: ...` at error level.
   - [ ] No more attempts happen by themselves. Check Scheduled Actions: no new `stfwc_process_order` for this order.
 - [ ] Note the exact Stripe error text for the readme FAQ.
@@ -254,7 +254,7 @@ Earlier checks only rendered these screens. This saves them the way a store owne
 
 - [ ] Edit P1. Set the split amount to 150 (Percentage) and click Update. Expected: saved as 100.
 - [ ] Set the connected account to `not-an-account` and click Update. Expected: an error notice says the ID must look like `acct_1234...`, the field is saved blank, and the line uses the default account (check with a test order).
-- [ ] Set amount to -5. Expected: saved as 0. A zero amount means "no split", so a new P1 order has no row in the Split transfers box and no transfer. (A Skipped row only appears when a valid rule works out to zero, as in S17.)
+- [ ] Set amount to -5. Expected: saved as 0. A zero amount means "no split", so a new P1 order has no row in the Split Transfers box and no transfer. (A Skipped row only appears when a valid rule works out to zero, as in S17.)
 - [ ] P4 variations: change V2 to Fixed, 3, account A2, then click the variations panel's "Save changes" (an AJAX save, separate from Update). Reload the page. Expected: the values are still there. Buy V2. Expected: $3.00 to A2.
 - [ ] Set V3 back to "Same as parent product", save, reload. Expected: it sticks, and a new order for V3 gets the parent's 25%.
 

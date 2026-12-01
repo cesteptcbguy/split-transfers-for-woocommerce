@@ -63,11 +63,11 @@ The secret stays the same for your account and machine, so you only do this once
 
 ## Try it
 
-1. **Products → Add new**, price 100, Product data › **Split transfer**: tick it, Percentage, 40. Leave the account blank to use the default.
+1. **Products → Add new**, price 100, Product data › **Split Transfers**: tick it, Percentage, 40. Leave the account blank to use the default.
 2. Check out on the storefront with the Stripe card form:
    - `4242 4242 4242 4242`, any future date and CVC: normal test charge.
    - `4000 0000 0000 0077`: the charge goes straight to your available balance, which is handy for the fallback path.
-3. On the order screen, the **Split transfers** box should show *Transferred* with a `tr_…` ID that links to the Stripe Dashboard. Order notes record the transfer.
+3. On the order screen, the **Split Transfers** box should show *Transferred* with a `tr_…` ID that links to the Stripe Dashboard. Order notes record the transfer.
    - Action Scheduler runs the job on the next request. If it hasn't run, open **Tools → Scheduled Actions** and run `stfwc_process_order`, or run `npx wp-env run cli wp action-scheduler run`.
 4. **Refunds:** turn on "Reverse the matching share…" under WooCommerce › Split Transfers, then refund the order. A reversal appears in the box and the notes.
 5. **Fallback:** with `stripe:listen` running, run `stripe trigger balance.available`. The terminal should show `200` from the webhook. Any order lines waiting for balance are paid if the balance covers them.

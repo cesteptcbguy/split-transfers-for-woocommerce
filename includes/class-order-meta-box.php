@@ -1,6 +1,6 @@
 <?php
 /**
- * "Split transfers" box on the order screen (HPOS and legacy), with per-line retry.
+ * "Split Transfers" box on the order screen (HPOS and legacy), with per-line retry.
  *
  * @package SplitTransfersForWooCommerce
  */
@@ -17,12 +17,19 @@ final class Order_Meta_Box {
 	const RETRY_ACTION = 'stfwc_retry_transfer';
 
 	/**
+	 * Retry result shown on this request, so the box can repeat it next to the table.
+	 *
+	 * @var array|null
+	 */
+	private static $notice = null;
+
+	/**
 	 * Register the box (add_meta_boxes).
 	 */
 	public static function register() {
 		add_meta_box(
 			'stfwc-transfers',
-			__( 'Split transfers', 'split-transfers-for-woocommerce' ),
+			__( 'Split Transfers', 'split-transfers-for-woocommerce' ),
 			array( self::class, 'render' ),
 			wc_get_page_screen_id( 'shop-order' ),
 			'normal',
@@ -41,17 +48,16 @@ final class Order_Meta_Box {
 			return;
 		}
 
+		if ( self::$notice && (int) self::$notice[2] === (int) $order->get_id() ) {
+			printf( '<div class="notice notice-%1$s inline"><p>%2$s</p></div>', esc_attr( self::$notice[0] ), esc_html( self::$notice[1] ) );
+		}
+
 		$records = Transfer_Records::get( $order );
 		if ( ! $records ) {
-			echo '<p>';
-			if ( Split_Rules::order_has_splits( $order ) ) {
-				esc_html_e( 'This order has split products. Transfers are created after payment completes.', 'split-transfers-for-woocommerce' );
-			} else {
-				esc_html_e( 'No products in this order have a split transfer.', 'split-transfers-for-woocommerce' );
-			}
-			echo '</p>';
+			echo '<p>' . esc_html( self::empty_state( $order ) ) . '</p>';
 			return;
 		}
+		$pending = Refund_Handler::pending_reversals( $order );
 		?>
 		<table class="widefat striped">
 			<thead>
@@ -78,6 +84,14 @@ final class Order_Meta_Box {
 							?>
 							</small>
 						<?php endif; ?>
+						<?php if ( ! empty( $pending[ $item_id ] ) ) : ?>
+							<br /><small class="stfwc-reversal-pending">
+							<?php
+							/* translators: %s: amount */
+							echo esc_html( sprintf( __( 'Reversal pending: %s', 'split-transfers-for-woocommerce' ), Money::format( $pending[ $item_id ], $record['currency'] ) ) );
+							?>
+							</small>
+						<?php endif; ?>
 					</td>
 					<td><code><?php echo esc_html( $record['destination'] ? $record['destination'] : '—' ); ?></code></td>
 					<td>
@@ -85,7 +99,9 @@ final class Order_Meta_Box {
 						<?php if ( ! empty( $record['error'] ) ) : ?>
 							<br /><small><?php echo esc_html( $record['error'] ); ?></small>
 						<?php endif; ?>
-						<?php if ( in_array( $record['status'], array( Transfer_Records::STATUS_FAILED, Transfer_Records::STATUS_AWAITING ), true ) && current_user_can( 'edit_shop_orders' ) ) : ?>
+						<?php if ( Transfer_Records::STATUS_AWAITING === $record['status'] ) : ?>
+							<br /><small><?php esc_html_e( 'Paid automatically when Stripe reports enough available balance.', 'split-transfers-for-woocommerce' ); ?></small>
+						<?php elseif ( Transfer_Records::STATUS_FAILED === $record['status'] && current_user_can( 'edit_shop_orders' ) ) : ?>
 							<br /><a class="button button-small" href="<?php echo esc_url( self::retry_url( $order->get_id(), (int) $item_id ) ); ?>"><?php esc_html_e( 'Retry transfer', 'split-transfers-for-woocommerce' ); ?></a>
 						<?php endif; ?>
 					</td>
@@ -102,6 +118,25 @@ final class Order_Meta_Box {
 			</tbody>
 		</table>
 		<?php
+	}
+
+	/**
+	 * What to say when an order has no transfer records yet.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return string
+	 */
+	private static function empty_state( \WC_Order $order ) {
+		if ( ! Split_Rules::order_has_splits( $order ) ) {
+			return __( 'No products in this order have a split.', 'split-transfers-for-woocommerce' );
+		}
+		if ( ! Transfer_Processor::should_process( $order ) ) {
+			return __( 'This order has split products. Transfers are created once the order is paid.', 'split-transfers-for-woocommerce' );
+		}
+		if ( as_has_scheduled_action( Transfer_Processor::ACTION_ORDER, array( 'order_id' => (int) $order->get_id() ), Transfer_Processor::GROUP ) ) {
+			return __( 'Transfers are queued and will be created in the background shortly. Reload this page to see them.', 'split-transfers-for-woocommerce' );
+		}
+		return __( 'This order is paid, but no transfers have been created and none are queued. Check WooCommerce › Status › Scheduled Actions for the split-transfers-for-woocommerce group.', 'split-transfers-for-woocommerce' );
 	}
 
 	/**
@@ -153,35 +188,107 @@ final class Order_Meta_Box {
 			wp_die( esc_html__( 'Order not found.', 'split-transfers-for-woocommerce' ), 404 );
 		}
 
-		$result  = Transfer_Processor::retry_item( $order_id, $item_id );
-		$records = Transfer_Records::get( wc_get_order( $order_id ) );
-		$status  = isset( $records[ $item_id ] ) ? $records[ $item_id ]['status'] : '';
+		$records = Transfer_Records::get( $order );
+		$before  = isset( $records[ $item_id ] ) ? $records[ $item_id ] : null;
 
-		if ( 'locked' === $result ) {
-			$notice = array( 'warning', __( 'This order is being processed right now. Try again in a minute.', 'split-transfers-for-woocommerce' ) );
-		} elseif ( Transfer_Records::STATUS_PAID === $status ) {
-			$notice = array( 'success', __( 'Split transfer created.', 'split-transfers-for-woocommerce' ) );
-		} elseif ( Transfer_Records::STATUS_AWAITING === $status ) {
-			$notice = array( 'info', __( 'Still waiting: no Stripe charge was found and the available balance is not enough yet.', 'split-transfers-for-woocommerce' ) );
+		// Only failed lines can be retried. A second click (or a stale page) on a line that has
+		// since been paid or is waiting does nothing, so it can never start a second transfer.
+		if ( ! $before || Transfer_Records::STATUS_FAILED !== $before['status'] ) {
+			$notice = array(
+				'info',
+				$before
+					/* translators: %s: transfer status, e.g. Transferred */
+					? sprintf( __( 'Nothing to retry: this split transfer\'s status is now "%s".', 'split-transfers-for-woocommerce' ), Transfer_Records::label( $before['status'] ) )
+					: __( 'Nothing to retry: this line has no split transfer.', 'split-transfers-for-woocommerce' ),
+			);
 		} else {
-			$notice = array( 'error', __( 'The split transfer failed again. See the order notes for the reason.', 'split-transfers-for-woocommerce' ) );
+			$notice = self::retry_notice( Transfer_Processor::retry_item( $order_id, $item_id ), $order_id, $item_id );
 		}
-		set_transient( 'stfwc_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
+		$notice[] = $order_id;
+		set_transient( self::notice_key( $order_id ), $notice, 5 * MINUTE_IN_SECONDS );
 
 		wp_safe_redirect( $order->get_edit_order_url() );
 		exit;
 	}
 
 	/**
-	 * Show the retry result once (admin_notices).
+	 * Notice for a retry that ran.
+	 *
+	 * @param string $result   retry_item() result: done, locked or skipped.
+	 * @param int    $order_id Order ID.
+	 * @param int    $item_id  Line item ID.
+	 * @return array{0:string,1:string} Type and message.
+	 */
+	private static function retry_notice( $result, $order_id, $item_id ) {
+		if ( 'locked' === $result ) {
+			return array( 'warning', __( 'This order is being processed right now, so the retry didn\'t run. Reload in a minute and try again if the line still shows Failed.', 'split-transfers-for-woocommerce' ) );
+		}
+		$records = Transfer_Records::get( wc_get_order( $order_id ) );
+		$record  = isset( $records[ $item_id ] ) ? $records[ $item_id ] : null;
+		if ( ! $record ) {
+			return array( 'error', __( 'The retry didn\'t run: this line no longer has a split transfer.', 'split-transfers-for-woocommerce' ) );
+		}
+		$amount = Money::format( $record['amount'], $record['currency'] );
+
+		if ( Transfer_Records::STATUS_PAID === $record['status'] ) {
+			return array(
+				'success',
+				/* translators: 1: amount, 2: connected account ID, 3: Stripe transfer ID */
+				sprintf( __( 'Split transfer of %1$s sent to %2$s. Transfer ID: %3$s', 'split-transfers-for-woocommerce' ), $amount, $record['destination'], $record['transfer_id'] ),
+			);
+		}
+		if ( Transfer_Records::STATUS_AWAITING === $record['status'] ) {
+			return array(
+				'info',
+				/* translators: %s: amount */
+				sprintf( __( 'Split transfer of %s queued: no Stripe charge was found on this order, so it will be paid from the Stripe balance once enough is available.', 'split-transfers-for-woocommerce' ), $amount ),
+			);
+		}
+		if ( Transfer_Records::STATUS_SKIPPED === $record['status'] ) {
+			return array(
+				'info',
+				/* translators: %s: reason */
+				sprintf( __( 'Split transfer skipped: %s', 'split-transfers-for-woocommerce' ), Transfer_Records::as_sentence( $record['error'] ) ),
+			);
+		}
+		return array(
+			'error',
+			/* translators: 1: amount, 2: error message */
+			sprintf( __( 'Split transfer of %1$s failed: %2$s', 'split-transfers-for-woocommerce' ), $amount, Transfer_Records::as_sentence( $record['error'] ) ),
+		);
+	}
+
+	/**
+	 * Transient key for a user's retry result on one order.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return string
+	 */
+	private static function notice_key( $order_id ) {
+		return 'stfwc_notice_' . get_current_user_id() . '_' . (int) $order_id;
+	}
+
+	/**
+	 * Show the retry result once, on that order's screen only (admin_notices).
 	 */
 	public static function show_notice() {
-		$key    = 'stfwc_notice_' . get_current_user_id();
+		// Read-only: which order screen this is. Legacy uses post=ID, HPOS uses id=ID.
+		$order_id = 0;
+		if ( isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+			$order_id = absint( $_GET['post'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Same as above.
+		} elseif ( isset( $_GET['page'], $_GET['id'] ) && 'wc-orders' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Same as above.
+			$order_id = absint( $_GET['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Same as above.
+		}
+		if ( ! $order_id ) {
+			return;
+		}
+		$key    = self::notice_key( $order_id );
 		$notice = get_transient( $key );
-		if ( ! is_array( $notice ) || 2 !== count( $notice ) ) {
+		if ( ! is_array( $notice ) || 3 !== count( $notice ) ) {
 			return;
 		}
 		delete_transient( $key );
+		self::$notice = $notice;
 		wp_admin_notice(
 			esc_html( $notice[1] ),
 			array(

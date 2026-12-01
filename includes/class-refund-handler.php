@@ -104,6 +104,34 @@ final class Refund_Handler {
 	}
 
 	/**
+	 * Reversals that are queued but haven't run yet, for display. Uses the same amounts the job will.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return array<int,int> Item ID => minor units waiting to be reversed.
+	 */
+	public static function pending_reversals( \WC_Order $order ) {
+		$pending = array();
+		if ( ! Settings::reverse_on_refund() ) {
+			return $pending;
+		}
+		$records = Transfer_Records::get( $order );
+		foreach ( $order->get_refunds() as $refund ) {
+			$args = array(
+				'order_id'  => (int) $order->get_id(),
+				'refund_id' => (int) $refund->get_id(),
+			);
+			if ( ! as_has_scheduled_action( self::ACTION, $args, Transfer_Processor::GROUP ) ) {
+				continue;
+			}
+			foreach ( self::reversal_amounts( $order, $refund, $records ) as $item_id => $amount ) {
+				$left                = (int) $records[ $item_id ]['amount'] - (int) $records[ $item_id ]['reversed'];
+				$pending[ $item_id ] = min( $left, ( isset( $pending[ $item_id ] ) ? $pending[ $item_id ] : 0 ) + $amount );
+			}
+		}
+		return $pending;
+	}
+
+	/**
 	 * Work out how much of each transfer to reverse for this refund.
 	 *
 	 * Full refund: everything not yet reversed. Refund with line items: each line's
@@ -190,11 +218,11 @@ final class Refund_Handler {
 			$message = Stripe_Gateway::error_message( $e );
 			$order->add_order_note(
 				sprintf(
-					/* translators: 1: amount, 2: Stripe transfer ID, 3: error message */
-					__( 'Reversal of %1$s from split transfer %2$s failed (%3$s). Reverse it in the Stripe Dashboard if needed.', 'split-transfers-for-woocommerce' ),
+					/* translators: 1: amount, 2: Stripe transfer ID, 3: error message, ending with a period */
+					__( 'Reversal of %1$s from split transfer %2$s failed: %3$s Reverse it in the Stripe Dashboard if needed.', 'split-transfers-for-woocommerce' ),
 					$formatted,
 					$record['transfer_id'],
-					$message
+					Transfer_Records::as_sentence( $message )
 				)
 			);
 			Logger::error( sprintf( 'Order %d refund %d: reversal of %s failed: %s', $order->get_id(), $refund_id, $record['transfer_id'], $message ) );
@@ -206,11 +234,10 @@ final class Refund_Handler {
 
 		$order->add_order_note(
 			sprintf(
-				/* translators: 1: amount, 2: Stripe transfer ID, 3: date and time, 4: Stripe reversal ID */
-				__( 'Reversed %1$s of split transfer %2$s after a refund, %3$s. Reversal ID: %4$s', 'split-transfers-for-woocommerce' ),
+				/* translators: 1: amount, 2: Stripe transfer ID, 3: Stripe reversal ID */
+				__( 'Reversed %1$s of split transfer %2$s after a refund. Reversal ID: %3$s', 'split-transfers-for-woocommerce' ),
 				$formatted,
 				$record['transfer_id'],
-				Transfer_Records::format_time(),
 				$reversal->id
 			)
 		);

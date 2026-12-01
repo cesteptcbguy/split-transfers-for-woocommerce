@@ -50,6 +50,11 @@ final class Plugin {
 			add_action( 'add_meta_boxes', array( Order_Meta_Box::class, 'register' ) );
 			add_action( 'admin_post_' . Order_Meta_Box::RETRY_ACTION, array( Order_Meta_Box::class, 'handle_retry' ) );
 			add_action( 'admin_notices', array( Order_Meta_Box::class, 'show_notice' ) );
+
+			add_action( 'woocommerce_order_list_table_restrict_manage_orders', array( Order_List_Filter::class, 'render_hpos' ) );
+			add_filter( 'woocommerce_order_list_table_prepare_items_query_args', array( Order_List_Filter::class, 'filter_hpos' ) );
+			add_action( 'restrict_manage_posts', array( Order_List_Filter::class, 'render_legacy' ) );
+			add_filter( 'request', array( Order_List_Filter::class, 'filter_legacy' ) );
 		}
 	}
 }
