@@ -2,6 +2,7 @@
 /vendor-prefixed/** -diff linguist-vendored
 
 /.github export-ignore
+/.wordpress-org export-ignore
 /bin export-ignore
 /dev export-ignore
 /docs export-ignore
