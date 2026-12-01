@@ -1,0 +1,10 @@
+/vendor/
+/tools/strauss/vendor/
+/node_modules/
+/build/
+.wp-env.override.json
+phpcs.xml
+*.zip
+.DS_Store
+# Real Stripe test keys for `npm run env:stripe-test` (see .env.stripe-test.example).
+.env.stripe-test

@@ -1,0 +1,57 @@
+{
+  "name": "cestep/split-transfers-for-woocommerce",
+  "description": "WordPress plugin: send part of each WooCommerce sale to a Stripe Connect account with Stripe Transfers.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4",
+    "stripe/stripe-php": "^23.1"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "squizlabs/php_codesniffer": "^3.13",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "config": {
+    "platform": {
+      "php": "7.4.33"
+    },
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "strauss": {
+      "target_directory": "vendor-prefixed",
+      "namespace_prefix": "STFWC\\Vendor\\",
+      "classmap_prefix": "STFWC_Vendor_",
+      "constant_prefix": "STFWC_VENDOR_",
+      "packages": [
+        "stripe/stripe-php"
+      ],
+      "delete_vendor_packages": false,
+      "delete_vendor_files": false,
+      "exclude_from_copy": {
+        "file_patterns": [
+          "^stripe/stripe-php/(\\.claude/|\\.gitignore$|justfile$|README\\.md$|CHANGELOG\\.md$|CONTRIBUTING\\.md$|CODEGEN_VERSION$|OPENAPI_VERSION$)"
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "prefix-namespaces": [
+      "@composer --working-dir=tools/strauss install --no-interaction --no-progress",
+      "@php -d auto_prepend_file=tools/strauss/vendor/autoload.php tools/strauss/vendor/bin/strauss"
+    ],
+    "post-install-cmd": [
+      "@prefix-namespaces"
+    ],
+    "post-update-cmd": [
+      "@prefix-namespaces"
+    ],
+    "lint": "phpcs",
+    "lint:fix": "phpcbf"
+  }
+}

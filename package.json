@@ -1,0 +1,19 @@
+{
+  "name": "split-transfers-for-woocommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development tooling for the Split Transfers for WooCommerce plugin.",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:stripe-test": "bash bin/stripe-test-env.sh",
+    "env:e2e": "bash bin/e2e-env.sh",
+    "stripe:listen": "bash bin/stripe-listen.sh",
+    "build": "bash bin/build.sh",
+    "plugin-check": "npm run build && wp-env run cli wp plugin check wp-content/plugins/split-transfers-for-woocommerce/build/split-transfers-for-woocommerce"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^12.2.0"
+  }
+}
