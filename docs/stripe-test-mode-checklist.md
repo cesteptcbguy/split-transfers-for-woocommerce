@@ -10,8 +10,8 @@ Setup is scripted: `npm run env:stripe-test` and `npm run stripe:listen` (see `d
 
 - **Order meta box:** the "Split Transfers" box on the order edit screen. One row per split line: amount, reversed amount (and "Reversal pending" until a queued reversal runs), destination, status, transfer ID (links to the Stripe test dashboard), updated time. "Retry transfer" shows only on Failed rows; Waiting rows say they're paid automatically. A retry's result shows as a notice on that order and inside the box.
 - **Order notes:** every transfer, wait, failure and reversal adds a note.
-- **Plugin log:** WooCommerce > Status > Logs, source `split-transfers-for-woocommerce`. Set log level to Debug for this run.
-- **Scheduled actions:** WooCommerce > Status > Scheduled Actions, search `stfwc`. Hooks: `stfwc_process_order`, `stfwc_process_balance_queue`, `stfwc_process_refund`. Group: `split-transfers-for-woocommerce`.
+- **Plugin log:** WooCommerce > Status > Logs, source `coinslice-split-transfers-for-woocommerce`. Set log level to Debug for this run.
+- **Scheduled actions:** WooCommerce > Status > Scheduled Actions, search `stfwc`. Hooks: `stfwc_process_order`, `stfwc_process_balance_queue`, `stfwc_process_refund`. Group: `coinslice-split-transfers-for-woocommerce`.
 - **Stripe dashboard (test mode):** Balances > Transfers, the connected account's page, Developers > Logs (shows each request and its idempotency key), Developers > Events.
 - **Order meta (raw):** `_stfwc_transfers` holds the per-line records. `_stfwc_awaiting_balance` is `yes` while any line waits.
 
@@ -19,7 +19,7 @@ Handy commands:
 
 ```
 # Run pending plugin jobs now (wp-env loopback requests can be unreliable)
-npx wp-env run cli wp action-scheduler run --group=split-transfers-for-woocommerce
+npx wp-env run cli wp action-scheduler run --group=coinslice-split-transfers-for-woocommerce
 
 # Dump an order's transfer records
 npx wp-env run cli wp eval 'print_r( wc_get_order( 123 )->get_meta( "_stfwc_transfers" ) );'
@@ -227,7 +227,7 @@ The webhook only queues a balance check. Protection against duplicates comes fro
 
 ### S16. Webhook security and mode
 
-- [ ] `curl -X POST localhost:8890/wp-json/split-transfers/v1/webhook` with no header. Expected: 400 `missing_signature`.
+- [ ] `curl -X POST localhost:8890/wp-json/coinslice-split-transfers/v1/webhook` with no header. Expected: 400 `missing_signature`.
 - [ ] Same with a junk `Stripe-Signature` header. Expected: 400 `invalid_signature`. Log: `signature verification failed`. Payload not logged.
 - [ ] Clear the test webhook secret and send an event. Expected: 400 `not_configured`.
   - The settings page can't clear it, because the constant overrides the field. Blank `STFWC_WEBHOOK_SECRET` in `.env.stripe-test` and rerun `npm run env:stripe-test`. Put it back afterwards.
@@ -304,7 +304,7 @@ Everything above runs the source checkout. This installs the zip you'd upload to
   }
   ```
 - [ ] In that folder: `npx @wordpress/env@12 start`. The site is at http://localhost:8892.
-- [ ] `npx @wordpress/env@12 run cli wp plugin install release/split-transfers-for-woocommerce-1.0.0.zip`
+- [ ] `npx @wordpress/env@12 run cli wp plugin install release/coinslice-split-transfers-for-woocommerce.zip`
 - [ ] Do S23 now, before WooCommerce is installed.
 - [ ] `npx @wordpress/env@12 run cli wp plugin install woocommerce --activate`, then activate Split Transfers.
 - [ ] Expected: no PHP warnings on the front page or in wp-admin. One "translation loading for the woocommerce domain was triggered too early" notice may appear on the first command after WooCommerce installs. That's WooCommerce's own setup, not this plugin, and it doesn't repeat.
@@ -313,8 +313,8 @@ Everything above runs the source checkout. This installs the zip you'd upload to
 
 ### S23. Dependency guard
 
-- [ ] On the clean site, before WooCommerce is installed: `npx @wordpress/env@12 run cli wp plugin activate split-transfers-for-woocommerce`.
-- [ ] Expected: refused, "Split Transfers for WooCommerce requires 1 plugin to be installed and activated: woocommerce."
+- [ ] On the clean site, before WooCommerce is installed: `npx @wordpress/env@12 run cli wp plugin activate coinslice-split-transfers-for-woocommerce`.
+- [ ] Expected: refused, "CoinSlice Split Transfers for WooCommerce requires 1 plugin to be installed and activated: woocommerce."
 - [ ] Also check Plugins in wp-admin: the Activate link is unavailable and the row names WooCommerce as required.
 
 ### S24. Uninstall

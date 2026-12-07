@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 . bin/env-common.sh
 
 site=http://localhost:8890
-page="$site/wp-admin/admin.php?page=split-transfers-for-woocommerce"
+page="$site/wp-admin/admin.php?page=coinslice-split-transfers-for-woocommerce"
 work=$(mktemp -d)
 fails=0
 
@@ -48,7 +48,7 @@ save() { # jar out [extra --data-urlencode args...]: loads the page, posts the f
 	nonce=$(curl -s -b "$jar" "$page" | sed -n 's/.*name="_wpnonce" value="\([^"]*\)".*/\1/p' | head -n 1)
 	curl -s -L -b "$jar" -c "$jar" -o "$out" \
 		--data-urlencode "option_page=stfwc_settings_group" --data-urlencode "action=update" \
-		--data-urlencode "_wpnonce=$nonce" --data-urlencode "_wp_http_referer=/wp-admin/admin.php?page=split-transfers-for-woocommerce" \
+		--data-urlencode "_wpnonce=$nonce" --data-urlencode "_wp_http_referer=/wp-admin/admin.php?page=coinslice-split-transfers-for-woocommerce" \
 		--data-urlencode "stfwc_settings[mode]=test" --data-urlencode "stfwc_settings[log_level]=error" \
 		"$@" "$site/wp-admin/options.php"
 }

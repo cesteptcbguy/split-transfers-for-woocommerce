@@ -2,9 +2,9 @@
 /**
  * Split settings in the product data panel and on each variation.
  *
- * WooCommerce verifies its own nonce and the edit_products capability before firing
- * the save hooks used here (woocommerce_meta_nonce for products, save-variations for
- * variations), so they are not checked again.
+ * WooCommerce verifies its own nonce and capability before firing the save hooks used here
+ * (woocommerce_meta_nonce for products, save-variations for variations). Both are checked
+ * again in this class before anything is saved.
  *
  * @package SplitTransfersForWooCommerce
  */
@@ -26,7 +26,7 @@ final class Product_Fields {
 	 */
 	public static function add_tab( $tabs ) {
 		$tabs['stfwc'] = array(
-			'label'    => __( 'Split Transfers', 'split-transfers-for-woocommerce' ),
+			'label'    => __( 'Split Transfers', 'coinslice-split-transfers-for-woocommerce' ),
 			'target'   => 'stfwc_product_data',
 			'class'    => array(),
 			'priority' => 75,
@@ -41,9 +41,9 @@ final class Product_Fields {
 	 */
 	private static function type_options() {
 		return array(
-			'percent' => __( 'Percentage of line total', 'split-transfers-for-woocommerce' ),
+			'percent' => __( 'Percentage of line total', 'coinslice-split-transfers-for-woocommerce' ),
 			/* translators: %s: currency symbol */
-			'fixed'   => sprintf( __( 'Fixed amount per unit (%s)', 'split-transfers-for-woocommerce' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
+			'fixed'   => sprintf( __( 'Fixed amount per unit (%s)', 'coinslice-split-transfers-for-woocommerce' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
 		);
 	}
 
@@ -54,10 +54,11 @@ final class Product_Fields {
 	 */
 	private static function destination_help() {
 		$default = Settings::default_destination();
-		return $default
+		if ( $default ) {
 			/* translators: %s: connected account ID */
-			? sprintf( __( 'Stripe connected account ID. Leave blank to use the default (%s).', 'split-transfers-for-woocommerce' ), $default )
-			: __( 'Stripe connected account ID. Leave blank to use the default from the plugin settings (none set yet).', 'split-transfers-for-woocommerce' );
+			return sprintf( __( 'Stripe connected account ID. Leave blank to use the default (%s).', 'coinslice-split-transfers-for-woocommerce' ), $default );
+		}
+		return __( 'Stripe connected account ID. Leave blank to use the default from the plugin settings (none set yet).', 'coinslice-split-transfers-for-woocommerce' );
 	}
 
 	/**
@@ -73,15 +74,15 @@ final class Product_Fields {
 				woocommerce_wp_checkbox(
 					array(
 						'id'          => 'stfwc_enabled',
-						'label'       => __( 'Split this product', 'split-transfers-for-woocommerce' ),
-						'description' => __( 'Send part of each sale to a connected Stripe account.', 'split-transfers-for-woocommerce' ),
+						'label'       => __( 'Split this product', 'coinslice-split-transfers-for-woocommerce' ),
+						'description' => __( 'Send part of each sale to a connected Stripe account.', 'coinslice-split-transfers-for-woocommerce' ),
 						'value'       => $product ? $product->get_meta( Split_Rules::META_ENABLED ) : 'no',
 					)
 				);
 				woocommerce_wp_select(
 					array(
 						'id'      => 'stfwc_type',
-						'label'   => __( 'Split type', 'split-transfers-for-woocommerce' ),
+						'label'   => __( 'Split type', 'coinslice-split-transfers-for-woocommerce' ),
 						'options' => self::type_options(),
 						'value'   => $product ? $product->get_meta( Split_Rules::META_TYPE ) : 'percent',
 					)
@@ -89,17 +90,17 @@ final class Product_Fields {
 				woocommerce_wp_text_input(
 					array(
 						'id'          => 'stfwc_amount',
-						'label'       => __( 'Split amount', 'split-transfers-for-woocommerce' ),
+						'label'       => __( 'Split amount', 'coinslice-split-transfers-for-woocommerce' ),
 						'data_type'   => 'decimal',
 						'desc_tip'    => true,
-						'description' => __( 'For a percentage, 0 to 100 of the line total after discounts, before tax. For a fixed amount, the amount per unit sold, capped at the line total.', 'split-transfers-for-woocommerce' ),
+						'description' => __( 'For a percentage, 0 to 100 of the line total after discounts, before tax. For a fixed amount, the amount per unit sold, capped at the line total.', 'coinslice-split-transfers-for-woocommerce' ),
 						'value'       => $product ? $product->get_meta( Split_Rules::META_AMOUNT ) : '',
 					)
 				);
 				woocommerce_wp_text_input(
 					array(
 						'id'          => 'stfwc_destination',
-						'label'       => __( 'Connected account', 'split-transfers-for-woocommerce' ),
+						'label'       => __( 'Connected account', 'coinslice-split-transfers-for-woocommerce' ),
 						'placeholder' => 'acct_…',
 						'desc_tip'    => true,
 						'description' => self::destination_help(),
@@ -107,7 +108,7 @@ final class Product_Fields {
 					)
 				);
 				?>
-				<p class="form-field show_if_variable"><span class="description"><?php esc_html_e( 'Variations use these settings unless a variation sets its own.', 'split-transfers-for-woocommerce' ); ?></span></p>
+				<p class="form-field show_if_variable"><span class="description"><?php esc_html_e( 'Variations use these settings unless a variation sets its own.', 'coinslice-split-transfers-for-woocommerce' ); ?></span></p>
 			</div>
 		</div>
 		<?php
@@ -119,7 +120,10 @@ final class Product_Fields {
 	 * @param \WC_Product $product Product.
 	 */
 	public static function save_product( $product ) {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified by WooCommerce before this hook.
+		if ( ! self::can_save( $product, 'woocommerce_meta_nonce', 'woocommerce_save_data' ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in can_save() above.
 		$product->update_meta_data( Split_Rules::META_ENABLED, isset( $_POST['stfwc_enabled'] ) ? 'yes' : 'no' );
 		self::save_common(
 			$product,
@@ -151,12 +155,12 @@ final class Product_Fields {
 				array(
 					'id'            => "stfwc_variation_mode_{$loop}",
 					'name'          => "stfwc_variation_mode[{$loop}]",
-					'label'         => __( 'Split Transfers', 'split-transfers-for-woocommerce' ),
+					'label'         => __( 'Split Transfers', 'coinslice-split-transfers-for-woocommerce' ),
 					'wrapper_class' => 'form-row form-row-full',
 					'options'       => array(
-						'parent' => __( 'Same as parent product', 'split-transfers-for-woocommerce' ),
-						'custom' => __( 'Custom split for this variation', 'split-transfers-for-woocommerce' ),
-						'none'   => __( 'No split for this variation', 'split-transfers-for-woocommerce' ),
+						'parent' => __( 'Same as parent product', 'coinslice-split-transfers-for-woocommerce' ),
+						'custom' => __( 'Custom split for this variation', 'coinslice-split-transfers-for-woocommerce' ),
+						'none'   => __( 'No split for this variation', 'coinslice-split-transfers-for-woocommerce' ),
 					),
 					'value'         => $mode ? $mode : 'parent',
 				)
@@ -165,7 +169,7 @@ final class Product_Fields {
 				array(
 					'id'            => "stfwc_type_{$loop}",
 					'name'          => "stfwc_type[{$loop}]",
-					'label'         => __( 'Split type (custom only)', 'split-transfers-for-woocommerce' ),
+					'label'         => __( 'Split type (custom only)', 'coinslice-split-transfers-for-woocommerce' ),
 					'wrapper_class' => 'form-row form-row-first',
 					'options'       => self::type_options(),
 					'value'         => $product->get_meta( Split_Rules::META_TYPE ),
@@ -175,7 +179,7 @@ final class Product_Fields {
 				array(
 					'id'            => "stfwc_amount_{$loop}",
 					'name'          => "stfwc_amount[{$loop}]",
-					'label'         => __( 'Split amount (custom only)', 'split-transfers-for-woocommerce' ),
+					'label'         => __( 'Split amount (custom only)', 'coinslice-split-transfers-for-woocommerce' ),
 					'wrapper_class' => 'form-row form-row-last',
 					'data_type'     => 'decimal',
 					'value'         => $product->get_meta( Split_Rules::META_AMOUNT ),
@@ -185,7 +189,7 @@ final class Product_Fields {
 				array(
 					'id'            => "stfwc_destination_{$loop}",
 					'name'          => "stfwc_destination[{$loop}]",
-					'label'         => __( 'Connected account (custom only)', 'split-transfers-for-woocommerce' ),
+					'label'         => __( 'Connected account (custom only)', 'coinslice-split-transfers-for-woocommerce' ),
 					'wrapper_class' => 'form-row form-row-full',
 					'placeholder'   => 'acct_…',
 					'desc_tip'      => true,
@@ -205,7 +209,10 @@ final class Product_Fields {
 	 * @param int                   $i         Index in the submitted arrays.
 	 */
 	public static function save_variation( $variation, $i ) {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified by WooCommerce (save-variations) before this hook.
+		if ( ! self::can_save( $variation, 'security', 'save-variations' ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in can_save() above.
 		$mode = isset( $_POST['stfwc_variation_mode'][ $i ] ) ? sanitize_key( wp_unslash( $_POST['stfwc_variation_mode'][ $i ] ) ) : 'parent';
 		$variation->update_meta_data( Split_Rules::META_VARIATION_MODE, in_array( $mode, array( 'parent', 'custom', 'none' ), true ) ? $mode : 'parent' );
 		self::save_common(
@@ -215,6 +222,24 @@ final class Product_Fields {
 			isset( $_POST['stfwc_destination'][ $i ] ) ? sanitize_text_field( wp_unslash( $_POST['stfwc_destination'][ $i ] ) ) : ''
 		);
 		// phpcs:enable
+	}
+
+	/**
+	 * Whether this request may save split fields: a valid WooCommerce nonce and edit_product on
+	 * the product (for a variation, its parent).
+	 *
+	 * @param \WC_Product $product Product or variation.
+	 * @param string      $field   POST field holding the nonce.
+	 * @param string      $action  Nonce action.
+	 * @return bool
+	 */
+	private static function can_save( $product, $field, $action ) {
+		$nonce = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, $action ) ) {
+			return false;
+		}
+		$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		return current_user_can( 'edit_product', $id );
 	}
 
 	/**
@@ -243,7 +268,7 @@ final class Product_Fields {
 		if ( '' !== $destination && ! Settings::is_account_id( $destination ) ) {
 			$destination = '';
 			if ( class_exists( \WC_Admin_Meta_Boxes::class ) ) {
-				\WC_Admin_Meta_Boxes::add_error( __( 'Split Transfers: the connected account ID must start with acct_. The default account will be used instead.', 'split-transfers-for-woocommerce' ) );
+				\WC_Admin_Meta_Boxes::add_error( __( 'Split Transfers: the connected account ID must start with acct_. The default account will be used instead.', 'coinslice-split-transfers-for-woocommerce' ) );
 			}
 		}
 		$product->update_meta_data( Split_Rules::META_DESTINATION, $destination );

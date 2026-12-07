@@ -20,7 +20,7 @@ final class Transfer_Processor {
 
 	const ACTION_ORDER   = 'stfwc_process_order';
 	const ACTION_BALANCE = 'stfwc_process_balance_queue';
-	const GROUP          = 'split-transfers-for-woocommerce';
+	const GROUP          = 'coinslice-split-transfers-for-woocommerce';
 
 	/**
 	 * Orders handled per balance.available run.
@@ -303,7 +303,7 @@ final class Transfer_Processor {
 
 		if ( $record['amount'] <= 0 ) {
 			$record['status'] = Transfer_Records::STATUS_SKIPPED;
-			$record['error']  = __( 'Split amount is zero.', 'split-transfers-for-woocommerce' );
+			$record['error']  = __( 'Split amount is zero.', 'coinslice-split-transfers-for-woocommerce' );
 		}
 
 		return $record;
@@ -331,7 +331,7 @@ final class Transfer_Processor {
 		$record['updated'] = time();
 
 		if ( ! Settings::is_account_id( $record['destination'] ) ) {
-			return self::fail( $order, $record, __( 'No valid connected account ID. Set one on the product or in the plugin settings.', 'split-transfers-for-woocommerce' ), false );
+			return self::fail( $order, $record, __( 'No valid connected account ID. Set one on the product or in the plugin settings.', 'coinslice-split-transfers-for-woocommerce' ), false );
 		}
 
 		try {
@@ -356,13 +356,13 @@ final class Transfer_Processor {
 				$params['source_transaction'] = $charge_id;
 			} elseif ( null === $available ) {
 				if ( ! Settings::balance_fallback() ) {
-					return self::fail( $order, $record, __( 'No Stripe charge was found for this order, and the balance fallback is turned off.', 'split-transfers-for-woocommerce' ), false );
+					return self::fail( $order, $record, __( 'No Stripe charge was found for this order, and the balance fallback is turned off.', 'coinslice-split-transfers-for-woocommerce' ), false );
 				}
 				if ( Transfer_Records::STATUS_AWAITING !== $previous ) {
 					$order->add_order_note(
 						sprintf(
 							/* translators: 1: amount, 2: product name */
-							__( 'Split transfer of %1$s for "%2$s" is waiting: no Stripe charge was found on this order, so it will be paid from the Stripe balance once enough is available.', 'split-transfers-for-woocommerce' ),
+							__( 'Split transfer of %1$s for "%2$s" is waiting: no Stripe charge was found on this order, so it will be paid from the Stripe balance once enough is available.', 'coinslice-split-transfers-for-woocommerce' ),
 							Money::format( $record['amount'], $record['currency'] ),
 							$record['name']
 						)
@@ -401,7 +401,7 @@ final class Transfer_Processor {
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: amount, 2: connected account ID, 3: product name, 4: Stripe transfer ID */
-				__( 'Split transfer of %1$s to %2$s for "%3$s" created. Transfer ID: %4$s', 'split-transfers-for-woocommerce' ),
+				__( 'Split transfer of %1$s to %2$s for "%3$s" created. Transfer ID: %4$s', 'coinslice-split-transfers-for-woocommerce' ),
 				Money::format( $record['amount'], $record['currency'] ),
 				$record['destination'],
 				$record['name'],
@@ -430,7 +430,7 @@ final class Transfer_Processor {
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: amount, 2: product name, 3: error message, ending with a period */
-				__( 'Split transfer of %1$s for "%2$s" failed: %3$s You can retry it from the Split Transfers box.', 'split-transfers-for-woocommerce' ),
+				__( 'Split transfer of %1$s for "%2$s" failed: %3$s You can retry it from the Split Transfers box.', 'coinslice-split-transfers-for-woocommerce' ),
 				Money::format( $record['amount'], $record['currency'] ),
 				$record['name'],
 				Transfer_Records::as_sentence( $message )

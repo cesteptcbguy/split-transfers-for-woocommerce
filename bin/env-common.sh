@@ -1,6 +1,7 @@
 # Shared helpers for the dev environment scripts. Sourced, not executed.
 
 # Name of the running wp-env CLI container for this project.
+# wp-env names containers after the local project folder, not the plugin slug.
 cli_container() {
 	docker ps --format '{{.Names}}' | grep -E '^wp-env-split-transfers-for-woocommerce-[0-9a-f]+-cli-1$' | head -n 1
 }

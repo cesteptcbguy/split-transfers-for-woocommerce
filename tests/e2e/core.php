@@ -49,7 +49,7 @@ function stfwc_pending( $hook, $args ) {
 // Any PHP notice or warning raised from plugin code is a failure.
 set_error_handler(
 	function ( $no, $str, $file, $line ) {
-		if ( false !== strpos( $file, 'split-transfers-for-woocommerce/includes' ) ) {
+		if ( false !== strpos( $file, 'coinslice-split-transfers-for-woocommerce/includes' ) ) {
 			stfwc_check( "no PHP notices from plugin code", false, "$str in " . basename( $file ) . ":$line" );
 		}
 		return false;
@@ -294,7 +294,7 @@ echo "# Admin screens\n";
 ob_start();
 STFWC\Settings_Page::render();
 $html = ob_get_clean();
-stfwc_check( 'settings page renders', false !== strpos( $html, 'split-transfers/v1/webhook' ) );
+stfwc_check( 'settings page renders', false !== strpos( $html, 'coinslice-split-transfers/v1/webhook' ) );
 stfwc_check( 'saved secret never printed', false === strpos( $html, 'sk_test_123' ) && false === strpos( $html, 'whsec_e2e' ) );
 stfwc_check( 'shows masked hint', false !== strpos( $html, 'ends in _123' ) );
 

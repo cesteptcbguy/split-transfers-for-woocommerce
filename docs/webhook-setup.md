@@ -1,16 +1,16 @@
 # Setting up the Stripe webhook
 
-Split Transfers for WooCommerce uses one Stripe webhook event, `balance.available`, and only for the **balance fallback**. The fallback pays split lines on orders that have no Stripe charge, such as orders paid another way, from your Stripe balance once enough funds are available. Orders paid through your Stripe gateway don't need the webhook, because their transfers are tied to the charge.
+CoinSlice Split Transfers for WooCommerce uses one Stripe webhook event, `balance.available`, and only for the **balance fallback**. The fallback pays split lines on orders that have no Stripe charge, such as orders paid another way, from your Stripe balance once enough funds are available. Orders paid through your Stripe gateway don't need the webhook, because their transfers are tied to the charge.
 
 ## 1. Copy the endpoint URL
 
 Go to **WooCommerce › Split Transfers**. The Webhook section shows the exact URL for your site. With pretty permalinks it is:
 
 ```
-https://your-store.test/wp-json/split-transfers/v1/webhook
+https://your-store.test/wp-json/coinslice-split-transfers/v1/webhook
 ```
 
-with your own domain. Without pretty permalinks, WordPress uses `?rest_route=/split-transfers/v1/webhook` instead, so copy the URL from the settings page rather than typing it.
+with your own domain. Without pretty permalinks, WordPress uses `?rest_route=/coinslice-split-transfers/v1/webhook` instead, so copy the URL from the settings page rather than typing it.
 
 ## 2. Add the endpoint in Stripe
 
@@ -45,7 +45,7 @@ The plugin uses the secret for the mode selected in its settings. An event from 
 Stripe can't reach `localhost`, so use the Stripe CLI to forward events:
 
 ```
-stripe listen --events balance.available --forward-to http://localhost:8890/wp-json/split-transfers/v1/webhook
+stripe listen --events balance.available --forward-to http://localhost:8890/wp-json/coinslice-split-transfers/v1/webhook
 ```
 
 The CLI prints its own signing secret (`whsec_…`). Use that as the test webhook secret while forwarding. In this repo, `npm run stripe:listen` does this and prints the secret. See [stripe-test-mode.md](stripe-test-mode.md).
@@ -61,4 +61,4 @@ In Stripe, the endpoint's event list shows the response code for each delivery:
 | 400 `missing_signature` | The request had no `Stripe-Signature` header (not sent by Stripe). |
 | 400 `invalid_signature` | The secret doesn't match this endpoint. Recopy it, and check the mode. |
 
-The plugin checks the signature before reading anything in the event, and never logs payloads or secrets. With the log level set to Info or Debug, webhook handling appears under **WooCommerce › Status › Logs** with the source `split-transfers-for-woocommerce`.
+The plugin checks the signature before reading anything in the event, and never logs payloads or secrets. With the log level set to Info or Debug, webhook handling appears under **WooCommerce › Status › Logs** with the source `coinslice-split-transfers-for-woocommerce`.

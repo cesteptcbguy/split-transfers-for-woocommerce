@@ -30,7 +30,7 @@ npx wp-env start >/dev/null
 
 wp_exec "" '
 	set -e
-	wp plugin activate split-transfers-for-woocommerce --quiet
+	wp plugin activate coinslice-split-transfers-for-woocommerce --quiet
 	wp config delete STFWC_TEST_SECRET_KEY --quiet 2>/dev/null || true
 	wp config delete STFWC_TEST_WEBHOOK_SECRET --quiet 2>/dev/null || true
 	wp config set STFWC_DEV_STRIPE_MOCK true --raw --type=constant --quiet

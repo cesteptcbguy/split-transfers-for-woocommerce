@@ -54,7 +54,7 @@ npm run stripe:listen
 ```
 
 It prints a `whsec_…` signing secret, then forwards `balance.available` events to
-`http://localhost:8890/wp-json/split-transfers/v1/webhook`. The first time:
+`http://localhost:8890/wp-json/coinslice-split-transfers/v1/webhook`. The first time:
 
 1. Copy the printed line into `.env.stripe-test` as `STFWC_WEBHOOK_SECRET=whsec_…`.
 2. Run `npm run env:stripe-test` again in the first terminal.
@@ -72,10 +72,10 @@ The secret stays the same for your account and machine, so you only do this once
 4. **Refunds:** turn on "Reverse the matching share…" under WooCommerce › Split Transfers, then refund the order. A reversal appears in the box and the notes.
 5. **Fallback:** with `stripe:listen` running, run `stripe trigger balance.available`. The terminal should show `200` from the webhook. Any order lines waiting for balance are paid if the balance covers them.
 
-Logs: **WooCommerce › Status › Logs**, source `split-transfers-for-woocommerce`. Or run:
+Logs: **WooCommerce › Status › Logs**, source `coinslice-split-transfers-for-woocommerce`. Or run:
 
 ```sh
-npx wp-env run cli bash -c 'tail -n 50 wp-content/uploads/wc-logs/split-transfers-for-woocommerce-*.log'
+npx wp-env run cli bash -c 'tail -n 50 wp-content/uploads/wc-logs/coinslice-split-transfers-for-woocommerce-*.log'
 ```
 
 ## Back to mock mode

@@ -24,5 +24,5 @@ $wpdb->query(
 );
 
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
-	as_unschedule_all_actions( '', array(), 'split-transfers-for-woocommerce' );
+	as_unschedule_all_actions( '', array(), 'coinslice-split-transfers-for-woocommerce' );
 }

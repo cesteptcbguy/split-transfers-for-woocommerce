@@ -40,15 +40,15 @@ final class Stripe_Gateway {
 		if ( null === self::$client ) {
 			$key = Settings::secret_key();
 			if ( '' === $key ) {
-				throw new \RuntimeException( esc_html__( 'No Stripe secret key is set for the current mode.', 'split-transfers-for-woocommerce' ) );
+				throw new \RuntimeException( esc_html__( 'No Stripe secret key is set for the current mode.', 'coinslice-split-transfers-for-woocommerce' ) );
 			}
 			$config = array(
 				'api_key'             => $key,
 				'max_network_retries' => 2,
 				'app_info'            => array(
-					'name'    => 'Split Transfers for WooCommerce',
+					'name'    => 'CoinSlice Split Transfers for WooCommerce',
 					'version' => STFWC_VERSION,
-					'url'     => 'https://wordpress.org/plugins/split-transfers-for-woocommerce/',
+					'url'     => 'https://wordpress.org/plugins/coinslice-split-transfers-for-woocommerce/',
 				),
 			);
 
@@ -160,7 +160,7 @@ final class Stripe_Gateway {
 	 */
 	public static function error_message( $e ) {
 		if ( $e instanceof ApiConnectionException ) {
-			return __( 'Could not reach Stripe (network error). A retry reuses the same request key, so it cannot create a duplicate transfer.', 'split-transfers-for-woocommerce' );
+			return __( 'Could not reach Stripe (network error). A retry reuses the same request key, so it cannot create a duplicate transfer.', 'coinslice-split-transfers-for-woocommerce' );
 		}
 		$message = $e->getMessage();
 		if ( $e instanceof ApiErrorException && $e->getStripeCode() ) {

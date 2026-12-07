@@ -59,7 +59,7 @@ npx wp-env start >/dev/null
 echo "Turning stripe-mock off and setting plugin constants…"
 wp_exec "STFWC_SK STFWC_WH" '
 	set -e
-	wp plugin activate split-transfers-for-woocommerce --quiet
+	wp plugin activate coinslice-split-transfers-for-woocommerce --quiet
 	wp config delete STFWC_DEV_STRIPE_MOCK --quiet 2>/dev/null || true
 	wp config delete STFWC_DEV_STRIPE_MOCK_URL --quiet 2>/dev/null || true
 	wp config set STFWC_TEST_SECRET_KEY "$STFWC_SK" --type=constant --quiet

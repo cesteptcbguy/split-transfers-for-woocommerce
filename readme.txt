@@ -1,4 +1,4 @@
-=== Split Transfers for WooCommerce ===
+=== CoinSlice Split Transfers for WooCommerce ===
 Contributors: cestep
 Donate link: https://buymeacoffee.com/cesteptcbguy
 Tags: stripe connect, split payments, marketplace, transfers, woocommerce
@@ -13,7 +13,7 @@ Send part of each WooCommerce sale to a Stripe Connect account. Set a percentage
 
 == Description ==
 
-Split Transfers for WooCommerce pays someone else their share of a sale, automatically, after your customer pays. Use it to pay a co-author, a supplier, a partner venue, an instructor or a marketplace seller their cut, without changing how your store takes payments.
+CoinSlice Split Transfers for WooCommerce pays someone else their share of a sale, automatically, after your customer pays. Use it to pay a co-author, a supplier, a partner venue, an instructor or a marketplace seller their cut, without changing how your store takes payments.
 
 Your store charges the customer as usual. When the order is paid, this plugin creates a Stripe Transfer from your Stripe account to the other person's Stripe account. Stripe calls this "separate charges and transfers".
 
@@ -64,7 +64,7 @@ Stores that sell on behalf of others, or share revenue: publishers paying author
 
 The webhook is only needed for the balance fallback, which pays orders that have no Stripe charge. Orders paid through your Stripe gateway don't need it.
 
-1. **Copy the endpoint URL** from WooCommerce › Split Transfers. With pretty permalinks it is `https://your-store.test/wp-json/split-transfers/v1/webhook` (with your own domain).
+1. **Copy the endpoint URL** from WooCommerce › Split Transfers. With pretty permalinks it is `https://your-store.test/wp-json/coinslice-split-transfers/v1/webhook` (with your own domain).
 2. **Add an endpoint in Stripe.** In the Stripe Dashboard, go to Developers › Webhooks and add an endpoint (Stripe calls it a destination). Choose events from **your account**, not connected accounts.
 3. **Select one event: balance.available.** It's the only event the plugin uses. Other events are accepted and ignored.
 4. **Paste the URL** and save.

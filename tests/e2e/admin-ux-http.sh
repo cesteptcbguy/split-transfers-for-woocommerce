@@ -107,7 +107,7 @@ for mode in hpos legacy; do
 	! grep -qE "id=\"$row-($failed|$paid)\"" "$work/failed.html"; check "$mode: failed filter hides paid and non-split orders" $?
 	grep -q "id=\"$row-$paid\"" "$work/list.html"; check "$mode: unfiltered list still shows every order" $?
 
-	php "foreach ( array( $failed, $racy, $paid ) as \$id ) { as_unschedule_all_actions( '', array( 'order_id' => \$id ), 'split-transfers-for-woocommerce' ); wc_get_order( \$id )->delete( true ); } wc_get_product( $product )->delete( true );" >/dev/null
+	php "foreach ( array( $failed, $racy, $paid ) as \$id ) { as_unschedule_all_actions( '', array( 'order_id' => \$id ), 'coinslice-split-transfers-for-woocommerce' ); wc_get_order( \$id )->delete( true ); } wc_get_product( $product )->delete( true );" >/dev/null
 done
 
 if [ "$fails" -gt 0 ]; then echo "$fails FAILED"; exit 1; fi

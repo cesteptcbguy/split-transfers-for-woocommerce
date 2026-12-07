@@ -1,5 +1,5 @@
 {
-  "name": "cestep/split-transfers-for-woocommerce-strauss",
+  "name": "cestep/coinslice-split-transfers-for-woocommerce-strauss",
   "description": "Build tool only: Strauss prefixes the bundled Stripe library. Not shipped with the plugin.",
   "license": "GPL-2.0-or-later",
   "require": {

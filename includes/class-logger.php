@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Logger {
 
-	const SOURCE = 'split-transfers-for-woocommerce';
+	const SOURCE = 'coinslice-split-transfers-for-woocommerce';
 
 	/**
 	 * Severity rank; higher is more verbose.

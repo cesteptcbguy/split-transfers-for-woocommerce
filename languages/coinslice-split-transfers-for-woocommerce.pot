@@ -1,0 +1,467 @@
+# Copyright (C) 2026 Christopher Estep
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-07T20:05:17+00:00\n"
+"Project-Id-Version: CoinSlice Split Transfers for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/coinslice-split-transfers-for-woocommerce/\n"
+"X-Domain: coinslice-split-transfers-for-woocommerce\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: coinslice-split-transfers-for-woocommerce.php:3
+#: includes/class-settings-page.php:187
+msgid "CoinSlice Split Transfers for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: coinslice-split-transfers-for-woocommerce.php:4
+msgid "https://wordpress.org/plugins/coinslice-split-transfers-for-woocommerce/"
+msgstr ""
+
+#. Description of the plugin
+#: coinslice-split-transfers-for-woocommerce.php:5
+msgid "Sends part of each WooCommerce sale to a Stripe Connect account with Stripe Transfers. Set a percentage or fixed amount per product or variation."
+msgstr ""
+
+#. Author of the plugin
+#: coinslice-split-transfers-for-woocommerce.php:12
+msgid "Christopher Estep"
+msgstr ""
+
+#: includes/class-order-list-filter.php:26
+msgid "Failed transfers"
+msgstr ""
+
+#: includes/class-order-list-filter.php:27
+#: includes/class-transfer-records.php:75
+msgid "Waiting for available balance"
+msgstr ""
+
+#: includes/class-order-list-filter.php:47
+msgid "Filter by split transfer status"
+msgstr ""
+
+#: includes/class-order-list-filter.php:49
+msgid "Split Transfers: all"
+msgstr ""
+
+#: includes/class-order-meta-box.php:38
+#: includes/class-product-fields.php:29
+#: includes/class-product-fields.php:158
+#: includes/class-settings-page.php:26
+#: includes/class-settings-page.php:27
+msgid "Split Transfers"
+msgstr ""
+
+#: includes/class-order-meta-box.php:71
+msgid "Item"
+msgstr ""
+
+#: includes/class-order-meta-box.php:72
+msgid "Amount"
+msgstr ""
+
+#: includes/class-order-meta-box.php:73
+msgid "Destination"
+msgstr ""
+
+#: includes/class-order-meta-box.php:74
+msgid "Status"
+msgstr ""
+
+#: includes/class-order-meta-box.php:75
+msgid "Transfer ID"
+msgstr ""
+
+#: includes/class-order-meta-box.php:76
+msgid "Updated"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-order-meta-box.php:89
+#, php-format
+msgid "%s reversed"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-order-meta-box.php:97
+#, php-format
+msgid "Reversal pending: %s"
+msgstr ""
+
+#: includes/class-order-meta-box.php:109
+msgid "Paid automatically when Stripe reports enough available balance."
+msgstr ""
+
+#: includes/class-order-meta-box.php:111
+msgid "Retry transfer"
+msgstr ""
+
+#: includes/class-order-meta-box.php:137
+msgid "No products in this order have a split."
+msgstr ""
+
+#: includes/class-order-meta-box.php:140
+msgid "This order has split products. Transfers are created once the order is paid."
+msgstr ""
+
+#: includes/class-order-meta-box.php:143
+msgid "Transfers are queued and will be created in the background shortly. Reload this page to see them."
+msgstr ""
+
+#: includes/class-order-meta-box.php:145
+msgid "This order is paid, but no transfers have been created and none are queued. Check WooCommerce › Status › Scheduled Actions for the coinslice-split-transfers-for-woocommerce group."
+msgstr ""
+
+#: includes/class-order-meta-box.php:193
+msgid "You are not allowed to retry transfers."
+msgstr ""
+
+#: includes/class-order-meta-box.php:198
+msgid "Order not found."
+msgstr ""
+
+#. translators: %s: transfer status, e.g. Transferred
+#: includes/class-order-meta-box.php:212
+#, php-format
+msgid "Nothing to retry: this split transfer's status is now \"%s\"."
+msgstr ""
+
+#: includes/class-order-meta-box.php:215
+msgid "Nothing to retry: this line has no split transfer."
+msgstr ""
+
+#: includes/class-order-meta-box.php:237
+msgid "This order is being processed right now, so the retry didn't run. Reload in a minute and try again if the line still shows Failed."
+msgstr ""
+
+#: includes/class-order-meta-box.php:242
+msgid "The retry didn't run: this line no longer has a split transfer."
+msgstr ""
+
+#. translators: 1: amount, 2: connected account ID, 3: Stripe transfer ID
+#: includes/class-order-meta-box.php:250
+#, php-format
+msgid "Split transfer of %1$s sent to %2$s. Transfer ID: %3$s"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-order-meta-box.php:257
+#, php-format
+msgid "Split transfer of %s queued: no Stripe charge was found on this order, so it will be paid from the Stripe balance once enough is available."
+msgstr ""
+
+#. translators: %s: reason
+#: includes/class-order-meta-box.php:264
+#, php-format
+msgid "Split transfer skipped: %s"
+msgstr ""
+
+#. translators: 1: amount, 2: error message
+#: includes/class-order-meta-box.php:270
+#, php-format
+msgid "Split transfer of %1$s failed: %2$s"
+msgstr ""
+
+#: includes/class-product-fields.php:44
+msgid "Percentage of line total"
+msgstr ""
+
+#. translators: %s: currency symbol
+#: includes/class-product-fields.php:46
+#, php-format
+msgid "Fixed amount per unit (%s)"
+msgstr ""
+
+#. translators: %s: connected account ID
+#: includes/class-product-fields.php:59
+#, php-format
+msgid "Stripe connected account ID. Leave blank to use the default (%s)."
+msgstr ""
+
+#: includes/class-product-fields.php:61
+msgid "Stripe connected account ID. Leave blank to use the default from the plugin settings (none set yet)."
+msgstr ""
+
+#: includes/class-product-fields.php:77
+msgid "Split this product"
+msgstr ""
+
+#: includes/class-product-fields.php:78
+msgid "Send part of each sale to a connected Stripe account."
+msgstr ""
+
+#: includes/class-product-fields.php:85
+msgid "Split type"
+msgstr ""
+
+#: includes/class-product-fields.php:93
+msgid "Split amount"
+msgstr ""
+
+#: includes/class-product-fields.php:96
+msgid "For a percentage, 0 to 100 of the line total after discounts, before tax. For a fixed amount, the amount per unit sold, capped at the line total."
+msgstr ""
+
+#: includes/class-product-fields.php:103
+msgid "Connected account"
+msgstr ""
+
+#: includes/class-product-fields.php:111
+msgid "Variations use these settings unless a variation sets its own."
+msgstr ""
+
+#: includes/class-product-fields.php:161
+msgid "Same as parent product"
+msgstr ""
+
+#: includes/class-product-fields.php:162
+msgid "Custom split for this variation"
+msgstr ""
+
+#: includes/class-product-fields.php:163
+msgid "No split for this variation"
+msgstr ""
+
+#: includes/class-product-fields.php:172
+msgid "Split type (custom only)"
+msgstr ""
+
+#: includes/class-product-fields.php:182
+msgid "Split amount (custom only)"
+msgstr ""
+
+#: includes/class-product-fields.php:192
+msgid "Connected account (custom only)"
+msgstr ""
+
+#: includes/class-product-fields.php:271
+msgid "Split Transfers: the connected account ID must start with acct_. The default account will be used instead."
+msgstr ""
+
+#. translators: 1: amount, 2: Stripe transfer ID, 3: error message, ending with a period
+#: includes/class-refund-handler.php:222
+#, php-format
+msgid "Reversal of %1$s from split transfer %2$s failed: %3$s Reverse it in the Stripe Dashboard if needed."
+msgstr ""
+
+#. translators: 1: amount, 2: Stripe transfer ID, 3: Stripe reversal ID
+#: includes/class-refund-handler.php:238
+#, php-format
+msgid "Reversed %1$s of split transfer %2$s after a refund. Reversal ID: %3$s"
+msgstr ""
+
+#: includes/class-settings-page.php:70
+msgid "Settings"
+msgstr ""
+
+#. translators: 1: field name, 2: expected prefixes
+#: includes/class-settings-page.php:119
+#, php-format
+msgid "%1$s was not saved: it should start with %2$s."
+msgstr ""
+
+#: includes/class-settings-page.php:131
+msgid "Default connected account was not saved: it should look like acct_1234…"
+msgstr ""
+
+#: includes/class-settings-page.php:168
+msgid "Test secret key"
+msgstr ""
+
+#: includes/class-settings-page.php:169
+msgid "Live secret key"
+msgstr ""
+
+#: includes/class-settings-page.php:170
+msgid "Test webhook signing secret"
+msgstr ""
+
+#: includes/class-settings-page.php:171
+msgid "Live webhook signing secret"
+msgstr ""
+
+#: includes/class-settings-page.php:192
+msgid "Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split Transfers."
+msgstr ""
+
+#: includes/class-settings-page.php:197
+msgid "Stripe account"
+msgstr ""
+
+#: includes/class-settings-page.php:199
+msgid "Use the keys of the Stripe Connect platform account that takes your store's payments. Any key can instead be defined as a constant in wp-config.php; a constant overrides the value saved here."
+msgstr ""
+
+#: includes/class-settings-page.php:203
+msgid "Mode"
+msgstr ""
+
+#: includes/class-settings-page.php:206
+msgid "Test"
+msgstr ""
+
+#: includes/class-settings-page.php:207
+msgid "Live"
+msgstr ""
+
+#: includes/class-settings-page.php:218
+msgid "Webhook"
+msgstr ""
+
+#: includes/class-settings-page.php:220
+msgid "Only needed for the balance fallback. In the Stripe Dashboard, add an endpoint with this URL and the balance.available event, then paste its signing secret above."
+msgstr ""
+
+#: includes/class-settings-page.php:224
+msgid "Transfers"
+msgstr ""
+
+#: includes/class-settings-page.php:227
+msgid "Default connected account"
+msgstr ""
+
+#: includes/class-settings-page.php:230
+msgid "Used when a product doesn't name its own connected account."
+msgstr ""
+
+#: includes/class-settings-page.php:234
+msgid "Balance fallback"
+msgstr ""
+
+#: includes/class-settings-page.php:236
+msgid "When an order's Stripe charge can't be found, pay the transfer from the Stripe balance once enough is available"
+msgstr ""
+
+#: includes/class-settings-page.php:237
+msgid "Normally each transfer is tied to the order's charge, and Stripe releases it when that payment settles. The fallback needs the webhook above."
+msgstr ""
+
+#: includes/class-settings-page.php:241
+msgid "Refunds"
+msgstr ""
+
+#: includes/class-settings-page.php:243
+msgid "Reverse the matching share of a transfer when an order is refunded"
+msgstr ""
+
+#: includes/class-settings-page.php:244
+msgid "Off: refunds come out of your platform balance and the connected account keeps its transfer."
+msgstr ""
+
+#: includes/class-settings-page.php:248
+msgid "Log level"
+msgstr ""
+
+#: includes/class-settings-page.php:253
+msgid "Off"
+msgstr ""
+
+#: includes/class-settings-page.php:254
+msgid "Errors"
+msgstr ""
+
+#: includes/class-settings-page.php:255
+msgid "Warnings and errors"
+msgstr ""
+
+#: includes/class-settings-page.php:256
+msgid "Info (every transfer)"
+msgstr ""
+
+#: includes/class-settings-page.php:257
+msgid "Debug"
+msgstr ""
+
+#. translators: %s: link to WooCommerce logs
+#: includes/class-settings-page.php:268
+#, php-format
+msgid "Logs appear under %s with the source coinslice-split-transfers-for-woocommerce. Payloads and keys are never logged."
+msgstr ""
+
+#: includes/class-settings-page.php:269
+msgid "WooCommerce › Status › Logs"
+msgstr ""
+
+#: includes/class-settings-page.php:297
+msgid "Set in wp-config.php"
+msgstr ""
+
+#. translators: %s: constant name
+#: includes/class-settings-page.php:302
+#, php-format
+msgid "Using the %s constant from wp-config.php. It overrides this field."
+msgstr ""
+
+#. translators: %s: last four characters
+#: includes/class-settings-page.php:309
+#, php-format
+msgid "Saved (ends in %s). Leave blank to keep."
+msgstr ""
+
+#: includes/class-settings-page.php:311
+msgid "Remove"
+msgstr ""
+
+#. translators: %s: constant name
+#: includes/class-settings-page.php:317
+#, php-format
+msgid "Or define %s in wp-config.php."
+msgstr ""
+
+#: includes/class-stripe-gateway.php:43
+msgid "No Stripe secret key is set for the current mode."
+msgstr ""
+
+#: includes/class-stripe-gateway.php:163
+msgid "Could not reach Stripe (network error). A retry reuses the same request key, so it cannot create a duplicate transfer."
+msgstr ""
+
+#: includes/class-transfer-processor.php:306
+msgid "Split amount is zero."
+msgstr ""
+
+#: includes/class-transfer-processor.php:334
+msgid "No valid connected account ID. Set one on the product or in the plugin settings."
+msgstr ""
+
+#: includes/class-transfer-processor.php:359
+msgid "No Stripe charge was found for this order, and the balance fallback is turned off."
+msgstr ""
+
+#. translators: 1: amount, 2: product name
+#: includes/class-transfer-processor.php:365
+#, php-format
+msgid "Split transfer of %1$s for \"%2$s\" is waiting: no Stripe charge was found on this order, so it will be paid from the Stripe balance once enough is available."
+msgstr ""
+
+#. translators: 1: amount, 2: connected account ID, 3: product name, 4: Stripe transfer ID
+#: includes/class-transfer-processor.php:404
+#, php-format
+msgid "Split transfer of %1$s to %2$s for \"%3$s\" created. Transfer ID: %4$s"
+msgstr ""
+
+#. translators: 1: amount, 2: product name, 3: error message, ending with a period
+#: includes/class-transfer-processor.php:433
+#, php-format
+msgid "Split transfer of %1$s for \"%2$s\" failed: %3$s You can retry it from the Split Transfers box."
+msgstr ""
+
+#: includes/class-transfer-records.php:76
+msgid "Transferred"
+msgstr ""
+
+#: includes/class-transfer-records.php:77
+msgid "Failed"
+msgstr ""
+
+#: includes/class-transfer-records.php:78
+msgid "Skipped"
+msgstr ""

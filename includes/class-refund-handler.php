@@ -219,7 +219,7 @@ final class Refund_Handler {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: amount, 2: Stripe transfer ID, 3: error message, ending with a period */
-					__( 'Reversal of %1$s from split transfer %2$s failed: %3$s Reverse it in the Stripe Dashboard if needed.', 'split-transfers-for-woocommerce' ),
+					__( 'Reversal of %1$s from split transfer %2$s failed: %3$s Reverse it in the Stripe Dashboard if needed.', 'coinslice-split-transfers-for-woocommerce' ),
 					$formatted,
 					$record['transfer_id'],
 					Transfer_Records::as_sentence( $message )
@@ -235,7 +235,7 @@ final class Refund_Handler {
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: amount, 2: Stripe transfer ID, 3: Stripe reversal ID */
-				__( 'Reversed %1$s of split transfer %2$s after a refund. Reversal ID: %3$s', 'split-transfers-for-woocommerce' ),
+				__( 'Reversed %1$s of split transfer %2$s after a refund. Reversal ID: %3$s', 'coinslice-split-transfers-for-woocommerce' ),
 				$formatted,
 				$record['transfer_id'],
 				$reversal->id

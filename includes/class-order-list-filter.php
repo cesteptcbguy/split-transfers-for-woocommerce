@@ -23,8 +23,8 @@ final class Order_List_Filter {
 	 */
 	private static function choices() {
 		return array(
-			Transfer_Records::STATUS_FAILED   => __( 'Failed transfers', 'split-transfers-for-woocommerce' ),
-			Transfer_Records::STATUS_AWAITING => __( 'Waiting for available balance', 'split-transfers-for-woocommerce' ),
+			Transfer_Records::STATUS_FAILED   => __( 'Failed transfers', 'coinslice-split-transfers-for-woocommerce' ),
+			Transfer_Records::STATUS_AWAITING => __( 'Waiting for available balance', 'coinslice-split-transfers-for-woocommerce' ),
 		);
 	}
 
@@ -44,9 +44,9 @@ final class Order_List_Filter {
 	private static function render() {
 		$selected = self::selected();
 		?>
-		<label class="screen-reader-text" for="stfwc-transfer-status-filter"><?php esc_html_e( 'Filter by split transfer status', 'split-transfers-for-woocommerce' ); ?></label>
+		<label class="screen-reader-text" for="stfwc-transfer-status-filter"><?php esc_html_e( 'Filter by split transfer status', 'coinslice-split-transfers-for-woocommerce' ); ?></label>
 		<select name="<?php echo esc_attr( self::PARAM ); ?>" id="stfwc-transfer-status-filter">
-			<option value=""><?php esc_html_e( 'Split Transfers: all', 'split-transfers-for-woocommerce' ); ?></option>
+			<option value=""><?php esc_html_e( 'Split Transfers: all', 'coinslice-split-transfers-for-woocommerce' ); ?></option>
 			<?php foreach ( self::choices() as $value => $label ) : ?>
 				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $selected, $value ); ?>><?php echo esc_html( $label ); ?></option>
 			<?php endforeach; ?>

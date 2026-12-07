@@ -9,7 +9,10 @@
     "https://downloads.wordpress.org/plugin/plugin-check.latest-stable.zip"
   ],
   "mappings": {
-    "wp-content/plugins/split-transfers-for-woocommerce": ".",
+    "wp-content/plugins/coinslice-split-transfers-for-woocommerce": ".",
     "wp-content/mu-plugins": "./dev/mu-plugins"
+  },
+  "config": {
+    "WP_MEMORY_LIMIT": "256M"
   }
 }

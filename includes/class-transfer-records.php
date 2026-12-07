@@ -72,10 +72,10 @@ final class Transfer_Records {
 	 */
 	public static function label( $status ) {
 		$labels = array(
-			self::STATUS_AWAITING => __( 'Waiting for available balance', 'split-transfers-for-woocommerce' ),
-			self::STATUS_PAID     => __( 'Transferred', 'split-transfers-for-woocommerce' ),
-			self::STATUS_FAILED   => __( 'Failed', 'split-transfers-for-woocommerce' ),
-			self::STATUS_SKIPPED  => __( 'Skipped', 'split-transfers-for-woocommerce' ),
+			self::STATUS_AWAITING => __( 'Waiting for available balance', 'coinslice-split-transfers-for-woocommerce' ),
+			self::STATUS_PAID     => __( 'Transferred', 'coinslice-split-transfers-for-woocommerce' ),
+			self::STATUS_FAILED   => __( 'Failed', 'coinslice-split-transfers-for-woocommerce' ),
+			self::STATUS_SKIPPED  => __( 'Skipped', 'coinslice-split-transfers-for-woocommerce' ),
 		);
 		return isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
 	}

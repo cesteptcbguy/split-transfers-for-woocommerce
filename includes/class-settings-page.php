@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Settings_Page {
 
-	const SLUG  = 'split-transfers-for-woocommerce';
+	const SLUG  = 'coinslice-split-transfers-for-woocommerce';
 	const GROUP = 'stfwc_settings_group';
 
 	/**
@@ -23,8 +23,8 @@ final class Settings_Page {
 	public static function add_menu() {
 		add_submenu_page(
 			'woocommerce',
-			__( 'Split Transfers', 'split-transfers-for-woocommerce' ),
-			__( 'Split Transfers', 'split-transfers-for-woocommerce' ),
+			__( 'Split Transfers', 'coinslice-split-transfers-for-woocommerce' ),
+			__( 'Split Transfers', 'coinslice-split-transfers-for-woocommerce' ),
 			'manage_woocommerce',
 			self::SLUG,
 			array( self::class, 'render' )
@@ -67,7 +67,7 @@ final class Settings_Page {
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ),
-				esc_html__( 'Settings', 'split-transfers-for-woocommerce' )
+				esc_html__( 'Settings', 'coinslice-split-transfers-for-woocommerce' )
 			)
 		);
 		return $links;
@@ -116,7 +116,7 @@ final class Settings_Page {
 					'stfwc_' . $key,
 					sprintf(
 						/* translators: 1: field name, 2: expected prefixes */
-						__( '%1$s was not saved: it should start with %2$s.', 'split-transfers-for-woocommerce' ),
+						__( '%1$s was not saved: it should start with %2$s.', 'coinslice-split-transfers-for-woocommerce' ),
 						self::field_label( $key ),
 						implode( ' / ', $allowed )
 					)
@@ -128,7 +128,7 @@ final class Settings_Page {
 		if ( '' === $destination || Settings::is_account_id( $destination ) ) {
 			$clean['default_destination'] = $destination;
 		} else {
-			add_settings_error( Settings::OPTION, 'stfwc_destination', __( 'Default connected account was not saved: it should look like acct_1234…', 'split-transfers-for-woocommerce' ) );
+			add_settings_error( Settings::OPTION, 'stfwc_destination', __( 'Default connected account was not saved: it should look like acct_1234…', 'coinslice-split-transfers-for-woocommerce' ) );
 		}
 
 		$level              = isset( $input['log_level'] ) ? sanitize_key( $input['log_level'] ) : 'error';
@@ -165,10 +165,10 @@ final class Settings_Page {
 	 */
 	private static function field_label( $key ) {
 		$labels = array(
-			'test_secret_key'     => __( 'Test secret key', 'split-transfers-for-woocommerce' ),
-			'live_secret_key'     => __( 'Live secret key', 'split-transfers-for-woocommerce' ),
-			'test_webhook_secret' => __( 'Test webhook signing secret', 'split-transfers-for-woocommerce' ),
-			'live_webhook_secret' => __( 'Live webhook signing secret', 'split-transfers-for-woocommerce' ),
+			'test_secret_key'     => __( 'Test secret key', 'coinslice-split-transfers-for-woocommerce' ),
+			'live_secret_key'     => __( 'Live secret key', 'coinslice-split-transfers-for-woocommerce' ),
+			'test_webhook_secret' => __( 'Test webhook signing secret', 'coinslice-split-transfers-for-woocommerce' ),
+			'live_webhook_secret' => __( 'Live webhook signing secret', 'coinslice-split-transfers-for-woocommerce' ),
 		);
 		return isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
 	}
@@ -184,27 +184,27 @@ final class Settings_Page {
 		$name     = Settings::OPTION;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Split Transfers for WooCommerce', 'split-transfers-for-woocommerce' ); ?></h1>
+			<h1><?php esc_html_e( 'CoinSlice Split Transfers for WooCommerce', 'coinslice-split-transfers-for-woocommerce' ); ?></h1>
 			<?php
 			// Core prints these only on Settings screens (options-head.php), not under the WooCommerce menu.
 			settings_errors();
 			?>
-			<p><?php esc_html_e( 'Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split Transfers.', 'split-transfers-for-woocommerce' ); ?></p>
+			<p><?php esc_html_e( 'Sends part of each sale to a Stripe Connect account. Set the split on each product under Product data › Split Transfers.', 'coinslice-split-transfers-for-woocommerce' ); ?></p>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( self::GROUP ); ?>
 
-				<h2><?php esc_html_e( 'Stripe account', 'split-transfers-for-woocommerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Stripe account', 'coinslice-split-transfers-for-woocommerce' ); ?></h2>
 				<p class="description">
-					<?php esc_html_e( 'Use the keys of the Stripe Connect platform account that takes your store\'s payments. Any key can instead be defined as a constant in wp-config.php; a constant overrides the value saved here.', 'split-transfers-for-woocommerce' ); ?>
+					<?php esc_html_e( 'Use the keys of the Stripe Connect platform account that takes your store\'s payments. Any key can instead be defined as a constant in wp-config.php; a constant overrides the value saved here.', 'coinslice-split-transfers-for-woocommerce' ); ?>
 				</p>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Mode', 'split-transfers-for-woocommerce' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Mode', 'coinslice-split-transfers-for-woocommerce' ); ?></th>
 						<td>
 							<fieldset>
-								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[mode]" value="test" <?php checked( 'live' !== $settings['mode'] ); ?> /> <?php esc_html_e( 'Test', 'split-transfers-for-woocommerce' ); ?></label><br />
-								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[mode]" value="live" <?php checked( 'live', $settings['mode'] ); ?> /> <?php esc_html_e( 'Live', 'split-transfers-for-woocommerce' ); ?></label>
+								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[mode]" value="test" <?php checked( 'live' !== $settings['mode'] ); ?> /> <?php esc_html_e( 'Test', 'coinslice-split-transfers-for-woocommerce' ); ?></label><br />
+								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[mode]" value="live" <?php checked( 'live', $settings['mode'] ); ?> /> <?php esc_html_e( 'Live', 'coinslice-split-transfers-for-woocommerce' ); ?></label>
 							</fieldset>
 						</td>
 					</tr>
@@ -215,46 +215,46 @@ final class Settings_Page {
 					?>
 				</table>
 
-				<h2><?php esc_html_e( 'Webhook', 'split-transfers-for-woocommerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Webhook', 'coinslice-split-transfers-for-woocommerce' ); ?></h2>
 				<p>
-					<?php esc_html_e( 'Only needed for the balance fallback. In the Stripe Dashboard, add an endpoint with this URL and the balance.available event, then paste its signing secret above.', 'split-transfers-for-woocommerce' ); ?>
+					<?php esc_html_e( 'Only needed for the balance fallback. In the Stripe Dashboard, add an endpoint with this URL and the balance.available event, then paste its signing secret above.', 'coinslice-split-transfers-for-woocommerce' ); ?>
 				</p>
 				<p><code><?php echo esc_html( Webhook_Controller::url() ); ?></code></p>
 
-				<h2><?php esc_html_e( 'Transfers', 'split-transfers-for-woocommerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Transfers', 'coinslice-split-transfers-for-woocommerce' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="stfwc-default-destination"><?php esc_html_e( 'Default connected account', 'split-transfers-for-woocommerce' ); ?></label></th>
+						<th scope="row"><label for="stfwc-default-destination"><?php esc_html_e( 'Default connected account', 'coinslice-split-transfers-for-woocommerce' ); ?></label></th>
 						<td>
 							<input type="text" class="regular-text code" id="stfwc-default-destination" name="<?php echo esc_attr( $name ); ?>[default_destination]" value="<?php echo esc_attr( $settings['default_destination'] ); ?>" placeholder="acct_…" autocomplete="off" />
-							<p class="description"><?php esc_html_e( 'Used when a product doesn\'t name its own connected account.', 'split-transfers-for-woocommerce' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Used when a product doesn\'t name its own connected account.', 'coinslice-split-transfers-for-woocommerce' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Balance fallback', 'split-transfers-for-woocommerce' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Balance fallback', 'coinslice-split-transfers-for-woocommerce' ); ?></th>
 						<td>
-							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[balance_fallback]" value="1" <?php checked( 'yes', $settings['balance_fallback'] ); ?> /> <?php esc_html_e( 'When an order\'s Stripe charge can\'t be found, pay the transfer from the Stripe balance once enough is available', 'split-transfers-for-woocommerce' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Normally each transfer is tied to the order\'s charge, and Stripe releases it when that payment settles. The fallback needs the webhook above.', 'split-transfers-for-woocommerce' ); ?></p>
+							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[balance_fallback]" value="1" <?php checked( 'yes', $settings['balance_fallback'] ); ?> /> <?php esc_html_e( 'When an order\'s Stripe charge can\'t be found, pay the transfer from the Stripe balance once enough is available', 'coinslice-split-transfers-for-woocommerce' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Normally each transfer is tied to the order\'s charge, and Stripe releases it when that payment settles. The fallback needs the webhook above.', 'coinslice-split-transfers-for-woocommerce' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Refunds', 'split-transfers-for-woocommerce' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Refunds', 'coinslice-split-transfers-for-woocommerce' ); ?></th>
 						<td>
-							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[reverse_on_refund]" value="1" <?php checked( 'yes', $settings['reverse_on_refund'] ); ?> /> <?php esc_html_e( 'Reverse the matching share of a transfer when an order is refunded', 'split-transfers-for-woocommerce' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Off: refunds come out of your platform balance and the connected account keeps its transfer.', 'split-transfers-for-woocommerce' ); ?></p>
+							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[reverse_on_refund]" value="1" <?php checked( 'yes', $settings['reverse_on_refund'] ); ?> /> <?php esc_html_e( 'Reverse the matching share of a transfer when an order is refunded', 'coinslice-split-transfers-for-woocommerce' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Off: refunds come out of your platform balance and the connected account keeps its transfer.', 'coinslice-split-transfers-for-woocommerce' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="stfwc-log-level"><?php esc_html_e( 'Log level', 'split-transfers-for-woocommerce' ); ?></label></th>
+						<th scope="row"><label for="stfwc-log-level"><?php esc_html_e( 'Log level', 'coinslice-split-transfers-for-woocommerce' ); ?></label></th>
 						<td>
 							<select id="stfwc-log-level" name="<?php echo esc_attr( $name ); ?>[log_level]">
 								<?php
 								$levels = array(
-									'off'     => __( 'Off', 'split-transfers-for-woocommerce' ),
-									'error'   => __( 'Errors', 'split-transfers-for-woocommerce' ),
-									'warning' => __( 'Warnings and errors', 'split-transfers-for-woocommerce' ),
-									'info'    => __( 'Info (every transfer)', 'split-transfers-for-woocommerce' ),
-									'debug'   => __( 'Debug', 'split-transfers-for-woocommerce' ),
+									'off'     => __( 'Off', 'coinslice-split-transfers-for-woocommerce' ),
+									'error'   => __( 'Errors', 'coinslice-split-transfers-for-woocommerce' ),
+									'warning' => __( 'Warnings and errors', 'coinslice-split-transfers-for-woocommerce' ),
+									'info'    => __( 'Info (every transfer)', 'coinslice-split-transfers-for-woocommerce' ),
+									'debug'   => __( 'Debug', 'coinslice-split-transfers-for-woocommerce' ),
 								);
 								foreach ( $levels as $value => $label ) {
 									printf( '<option value="%s" %s>%s</option>', esc_attr( $value ), selected( $value, $settings['log_level'], false ), esc_html( $label ) );
@@ -265,8 +265,8 @@ final class Settings_Page {
 								<?php
 								printf(
 									/* translators: %s: link to WooCommerce logs */
-									esc_html__( 'Logs appear under %s with the source split-transfers-for-woocommerce. Payloads and keys are never logged.', 'split-transfers-for-woocommerce' ),
-									'<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '">' . esc_html__( 'WooCommerce › Status › Logs', 'split-transfers-for-woocommerce' ) . '</a>'
+									esc_html__( 'Logs appear under %s with the source coinslice-split-transfers-for-woocommerce. Payloads and keys are never logged.', 'coinslice-split-transfers-for-woocommerce' ),
+									'<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '">' . esc_html__( 'WooCommerce › Status › Logs', 'coinslice-split-transfers-for-woocommerce' ) . '</a>'
 								);
 								?>
 							</p>
@@ -294,27 +294,27 @@ final class Settings_Page {
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( self::field_label( $key ) ); ?></label></th>
 			<td>
 				<?php if ( $constant ) : ?>
-					<input type="text" class="regular-text code" id="<?php echo esc_attr( $id ); ?>" value="" disabled="disabled" placeholder="<?php esc_attr_e( 'Set in wp-config.php', 'split-transfers-for-woocommerce' ); ?>" />
+					<input type="text" class="regular-text code" id="<?php echo esc_attr( $id ); ?>" value="" disabled="disabled" placeholder="<?php esc_attr_e( 'Set in wp-config.php', 'coinslice-split-transfers-for-woocommerce' ); ?>" />
 					<p class="description">
 						<?php
 						printf(
 							/* translators: %s: constant name */
-							esc_html__( 'Using the %s constant from wp-config.php. It overrides this field.', 'split-transfers-for-woocommerce' ),
+							esc_html__( 'Using the %s constant from wp-config.php. It overrides this field.', 'coinslice-split-transfers-for-woocommerce' ),
 							'<code>' . esc_html( $constant ) . '</code>'
 						);
 						?>
 					</p>
 				<?php else : ?>
 					<input type="password" class="regular-text code" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( Settings::OPTION . '[' . $key . ']' ); ?>" value="" autocomplete="new-password" spellcheck="false"
-						placeholder="<?php echo esc_attr( '' !== $value ? sprintf( /* translators: %s: last four characters */ __( 'Saved (ends in %s). Leave blank to keep.', 'split-transfers-for-woocommerce' ), substr( $value, -4 ) ) : '' ); ?>" />
+						placeholder="<?php echo esc_attr( '' !== $value ? sprintf( /* translators: %s: last four characters */ __( 'Saved (ends in %s). Leave blank to keep.', 'coinslice-split-transfers-for-woocommerce' ), substr( $value, -4 ) ) : '' ); ?>" />
 					<?php if ( '' !== $value ) : ?>
-						<label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION . '[clear_' . $key . ']' ); ?>" value="1" /> <?php esc_html_e( 'Remove', 'split-transfers-for-woocommerce' ); ?></label>
+						<label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION . '[clear_' . $key . ']' ); ?>" value="1" /> <?php esc_html_e( 'Remove', 'coinslice-split-transfers-for-woocommerce' ); ?></label>
 					<?php endif; ?>
 					<p class="description">
 						<?php
 						printf(
 							/* translators: %s: constant name */
-							esc_html__( 'Or define %s in wp-config.php.', 'split-transfers-for-woocommerce' ),
+							esc_html__( 'Or define %s in wp-config.php.', 'coinslice-split-transfers-for-woocommerce' ),
 							'<code>' . esc_html( Settings::CONSTANTS[ $key ] ) . '</code>'
 						);
 						?>

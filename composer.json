@@ -1,5 +1,5 @@
 {
-  "name": "cestep/split-transfers-for-woocommerce",
+  "name": "cestep/coinslice-split-transfers-for-woocommerce",
   "description": "WordPress plugin: send part of each WooCommerce sale to a Stripe Connect account with Stripe Transfers.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

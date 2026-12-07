@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:          Split Transfers for WooCommerce
- * Plugin URI:           https://wordpress.org/plugins/split-transfers-for-woocommerce/
+ * Plugin Name:          CoinSlice Split Transfers for WooCommerce
+ * Plugin URI:           https://wordpress.org/plugins/coinslice-split-transfers-for-woocommerce/
  * Description:          Sends part of each WooCommerce sale to a Stripe Connect account with Stripe Transfers. Set a percentage or fixed amount per product or variation.
  * Version:              1.0.0
  * Requires at least:    6.5
@@ -12,7 +12,8 @@
  * Author:               Christopher Estep
  * License:              GPL-2.0-or-later
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:          split-transfers-for-woocommerce
+ * Text Domain:          coinslice-split-transfers-for-woocommerce
+ * Domain Path:          /languages
  *
  * @package SplitTransfersForWooCommerce
  */

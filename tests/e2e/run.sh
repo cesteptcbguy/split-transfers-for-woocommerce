@@ -7,13 +7,13 @@ cd "$(dirname "$0")/../.."
 
 status=0
 echo "== tests/e2e/core.php"
-wp_exec "" 'wp eval-file wp-content/plugins/split-transfers-for-woocommerce/tests/e2e/core.php' || status=1
+wp_exec "" 'wp eval-file wp-content/plugins/coinslice-split-transfers-for-woocommerce/tests/e2e/core.php' || status=1
 echo
 echo "== tests/e2e/regressions.php"
-wp_exec "" 'wp eval-file wp-content/plugins/split-transfers-for-woocommerce/tests/e2e/regressions.php' || status=1
+wp_exec "" 'wp eval-file wp-content/plugins/coinslice-split-transfers-for-woocommerce/tests/e2e/regressions.php' || status=1
 echo
 echo "== tests/e2e/admin-ux.php"
-wp_exec "" 'wp eval-file wp-content/plugins/split-transfers-for-woocommerce/tests/e2e/admin-ux.php' || status=1
+wp_exec "" 'wp eval-file wp-content/plugins/coinslice-split-transfers-for-woocommerce/tests/e2e/admin-ux.php' || status=1
 echo
 echo "== tests/e2e/settings-page-http.sh"
 bash tests/e2e/settings-page-http.sh || status=1

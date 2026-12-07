@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 # shellcheck source=bin/env-common.sh
 . bin/env-common.sh
 
-url="http://localhost:8890/wp-json/split-transfers/v1/webhook"
+url="http://localhost:8890/wp-json/coinslice-split-transfers/v1/webhook"
 env_file="${STFWC_ENV_FILE:-.env.stripe-test}"
 
 if ! command -v stripe >/dev/null 2>&1; then

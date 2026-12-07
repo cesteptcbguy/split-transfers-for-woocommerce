@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Webhook_Controller {
 
-	const REST_NAMESPACE = 'split-transfers/v1';
+	const REST_NAMESPACE = 'coinslice-split-transfers/v1';
 	const ROUTE          = '/webhook';
 
 	/**
@@ -30,6 +30,11 @@ final class Webhook_Controller {
 
 	/**
 	 * Register the route (rest_api_init).
+	 *
+	 * Stripe calls this endpoint from its own servers, so it can't send a WordPress nonce or log
+	 * in as a user. Instead permission_callback verifies the Stripe-Signature header (an HMAC of
+	 * the raw body made with the webhook signing secret) and refuses the request if it fails.
+	 * Nothing in the event is read before that check passes.
 	 */
 	public static function register() {
 		register_rest_route(
@@ -38,37 +43,61 @@ final class Webhook_Controller {
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( self::class, 'handle' ),
-				// Stripe can't authenticate as a WordPress user; the request is authenticated by its signature in handle().
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( self::class, 'verify_signature' ),
 			)
 		);
 	}
 
 	/**
-	 * Verify the signature first; only then look at the event.
+	 * Permission check: the request must carry a valid Stripe signature (no nonce is possible).
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response
+	 * @return true|\WP_Error
 	 */
-	public static function handle( \WP_REST_Request $request ) {
+	public static function verify_signature( \WP_REST_Request $request ) {
+		$event = self::verified_event( $request );
+		return $event instanceof \WP_Error ? $event : true;
+	}
+
+	/**
+	 * Verify the Stripe signature and return the event, or a WP_Error with a 400 status.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \STFWC\Vendor\Stripe\Event|\WP_Error
+	 */
+	private static function verified_event( \WP_REST_Request $request ) {
 		$secret = Settings::webhook_secret();
 		if ( '' === $secret ) {
 			Logger::warning( 'Webhook received but no webhook signing secret is set for the current mode.' );
-			return new \WP_REST_Response( array( 'error' => 'not_configured' ), 400 );
+			return new \WP_Error( 'not_configured', 'Webhook signing secret is not set.', array( 'status' => 400 ) );
 		}
 
 		$signature = (string) $request->get_header( 'stripe_signature' );
 		if ( '' === $signature ) {
 			Logger::warning( 'Webhook rejected: missing Stripe-Signature header.' );
-			return new \WP_REST_Response( array( 'error' => 'missing_signature' ), 400 );
+			return new \WP_Error( 'missing_signature', 'Missing Stripe-Signature header.', array( 'status' => 400 ) );
 		}
 
 		try {
-			$event = Webhook::constructEvent( $request->get_body(), $signature, $secret );
+			return Webhook::constructEvent( $request->get_body(), $signature, $secret );
 		} catch ( \Exception $e ) {
 			// Covers bad signatures, stale timestamps and malformed JSON. The payload is never logged.
 			Logger::warning( 'Webhook rejected: signature verification failed.' );
-			return new \WP_REST_Response( array( 'error' => 'invalid_signature' ), 400 );
+			return new \WP_Error( 'invalid_signature', 'Invalid Stripe signature.', array( 'status' => 400 ) );
+		}
+	}
+
+	/**
+	 * Act on a verified event. verify_signature() has already passed as permission_callback;
+	 * the signature is checked again here (a cheap HMAC) so the event is never trusted unverified.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function handle( \WP_REST_Request $request ) {
+		$event = self::verified_event( $request );
+		if ( $event instanceof \WP_Error ) {
+			return $event;
 		}
 
 		if ( Settings::is_live() !== (bool) $event->livemode ) {

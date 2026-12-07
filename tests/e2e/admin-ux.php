@@ -146,7 +146,7 @@ stfwc_check( 'failed filter leaves out paid and unprocessed orders', ! in_array(
 echo "# 7: casing\n";
 $box_title = '';
 foreach ( array( 'Split transfers', 'Split transfer\'' ) as $old ) {
-	foreach ( glob( WP_PLUGIN_DIR . '/split-transfers-for-woocommerce/includes/*.php' ) as $file ) {
+	foreach ( glob( WP_PLUGIN_DIR . '/coinslice-split-transfers-for-woocommerce/includes/*.php' ) as $file ) {
 		if ( false !== strpos( file_get_contents( $file ), "__( '" . $old ) ) {
 			$box_title .= basename( $file ) . ' ';
 		}

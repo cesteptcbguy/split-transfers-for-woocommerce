@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Split Transfers for WooCommerce">
-	<description>WordPress Coding Standards for Split Transfers for WooCommerce.</description>
+<ruleset name="CoinSlice Split Transfers for WooCommerce">
+	<description>WordPress Coding Standards for CoinSlice Split Transfers for WooCommerce.</description>
 
 	<file>.</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
@@ -23,7 +23,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="split-transfers-for-woocommerce"/>
+				<element value="coinslice-split-transfers-for-woocommerce"/>
 			</property>
 		</properties>
 	</rule>
@@ -34,6 +34,7 @@
 			<property name="custom_capabilities" type="array">
 				<element value="manage_woocommerce"/>
 				<element value="edit_shop_orders"/>
+				<element value="edit_product"/>
 			</property>
 		</properties>
 	</rule>
