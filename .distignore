@@ -12,6 +12,7 @@
 /tools
 /vendor
 .distignore
+.env*
 .env.stripe-test
 .env.stripe-test.example
 .editorconfig

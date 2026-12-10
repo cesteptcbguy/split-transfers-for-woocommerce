@@ -1,0 +1,45 @@
+# Deploy a release to WordPress.org SVN when a GitHub release is published.
+# The release tag must match the plugin version (e.g. 1.0.0); a leading "v" is allowed.
+# Files listed in .distignore are left out; .wordpress-org/ is sent to SVN assets/.
+name: Deploy to WordPress.org
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-svn
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy release to WordPress.org
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          tag="${tag#v}"
+          header=$(sed -n 's/^ \* Version: *//p' coinslice-split-transfers-for-woocommerce.php | tr -d '\r')
+          constant=$(sed -n "s/^define( 'STFWC_VERSION', '\(.*\)' );/\1/p" coinslice-split-transfers-for-woocommerce.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '\r')
+          echo "tag=$tag header=$header constant=$constant stable=$stable"
+          if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ] || [ "$tag" != "$stable" ]; then
+            echo "::error::Release tag $tag does not match Version ($header), STFWC_VERSION ($constant) and Stable tag ($stable)."
+            exit 1
+          fi
+          test -f vendor-prefixed/autoload.php || { echo "::error::vendor-prefixed/ is missing"; exit 1; }
+
+      - name: Deploy to WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: coinslice-split-transfers-for-woocommerce
+          ASSETS_DIR: .wordpress-org
