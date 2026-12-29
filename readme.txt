@@ -5,7 +5,7 @@ Tags: stripe connect, split payments, marketplace, transfers, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,10 @@ This plugin connects to the Stripe API (https://api.stripe.com) to create Transf
 
 == Changelog ==
 
+= 1.0.1 =
+* Much smaller download: the parts of the bundled Stripe library that the plugin does not use are no longer included. Transfers, refunds and webhooks work as before.
+* Tested with WordPress 7.2.
+
 = 1.0.0 =
 * First public release.
 * Per-product and per-variation splits: percentage or fixed amount, with a per-product or default connected account.
@@ -152,6 +156,9 @@ This plugin connects to the Stripe API (https://api.stripe.com) to create Transf
 * Compatible with WooCommerce High-Performance Order Storage (HPOS).
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Smaller download and tested with WordPress 7.2. No changes to settings or how transfers work.
 
 = 1.0.0 =
 First public release. Requires a Stripe Connect platform account and a Stripe payment gateway on the same account.

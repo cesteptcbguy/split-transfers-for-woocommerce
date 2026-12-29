@@ -1,6 +1,6 @@
 {
   "name": "coinslice-split-transfers-for-woocommerce",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Development tooling for the CoinSlice Split Transfers for WooCommerce plugin.",
   "license": "GPL-2.0-or-later",
