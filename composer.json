@@ -35,7 +35,9 @@
       "delete_vendor_files": false,
       "exclude_from_copy": {
         "file_patterns": [
-          "^stripe/stripe-php/(\\.claude/|\\.gitignore$|justfile$|README\\.md$|CHANGELOG\\.md$|CONTRIBUTING\\.md$|CODEGEN_VERSION$|OPENAPI_VERSION$)"
+          "^stripe/stripe-php/(\\.claude/|\\.gitignore$|justfile$|README\\.md$|CHANGELOG\\.md$|CONTRIBUTING\\.md$|CODEGEN_VERSION$|OPENAPI_VERSION$)",
+          "^stripe/stripe-php/lib/(Events|EventData|V2)/",
+          "^stripe/stripe-php/lib/Service/(?!(AbstractService|AbstractServiceFactory|ServiceNavigatorTrait|CoreServiceFactory|BalanceService|PaymentIntentService|TransferService)\\.php$)"
         ]
       }
     }
@@ -43,6 +45,7 @@
   "scripts": {
     "prefix-namespaces": [
       "@composer --working-dir=tools/strauss install --no-interaction --no-progress",
+      "rm -rf vendor-prefixed",
       "@php -d auto_prepend_file=tools/strauss/vendor/autoload.php tools/strauss/vendor/bin/strauss"
     ],
     "post-install-cmd": [

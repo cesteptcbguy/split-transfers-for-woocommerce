@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2880ec7b2fca8a008215ff2abbc6ffba",
+    "content-hash": "1483941e928e43a6cc50741764ded797",
     "packages": [
         {
             "name": "stripe/stripe-php",
